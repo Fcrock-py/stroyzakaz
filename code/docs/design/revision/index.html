@@ -295,7 +295,13 @@
       const filters = toolbar.querySelector('.filter-toggle');
       const search = toolbar.querySelector('input');
       const tabs = [...document.querySelectorAll('[data-quick]')];
-      const records = [...document.querySelectorAll('[data-order]')];
+      const records = [...document.querySelectorAll('.orders tr[data-order]')];
+      const cards = new Map(
+        [...document.querySelectorAll('.order-card')].map(card => [
+          card.querySelector('.reference').textContent,
+          card,
+        ])
+      );
       const resultCount = document.querySelector('#order-count');
       const empty = document.querySelector('#no-orders');
       const periods = [...document.querySelectorAll('[data-stage-period]')];
@@ -316,7 +322,8 @@
             (status && !record.textContent.includes(status)) ||
             (assignee && !record.textContent.includes(assignee))
           );
-          if (!record.hidden && record.tagName === 'TR') matches += 1;
+          cards.get(record.querySelector('.reference').textContent).hidden = record.hidden;
+          if (!record.hidden) matches += 1;
         }
         resultCount.textContent = filtered ? matches : '28';
         empty.hidden = matches > 0;

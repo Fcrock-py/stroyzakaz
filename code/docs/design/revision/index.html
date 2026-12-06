@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>СтройЗаказ — макет</title>
+    <link rel="stylesheet" href="prototype.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#orders">▧ СтройЗаказ</a>
+      <nav aria-label="Экраны макета">
+        <a href="#orders">Заказы</a><a href="#stages">Сроки этапов</a><a href="#card">Карточка</a><a href="#login">Вход</a>
+      </nav>
+      <span class="role">Диспетчер</span>
+    </header>
+    <main>
+      <section id="orders" class="screen">
+        <div class="head">
+          <div><h1>Реестр заказов</h1><p>Объекты, сроки и ответственные в одном списке.</p></div>
+          <a class="primary" href="#card">+ Новый заказ</a>
+        </div>
+        <div class="kpis">
+          <article><span>Активных заказов</span><strong>13</strong></article>
+          <article class="risk"><span>Просрочено</span><strong>3</strong></article>
+          <article><span>В ближайшие 7 дней</span><strong>4</strong></article>
+          <article><span>Завершено</span><strong>2</strong></article>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Рабочий список</h2><span>Найдено 13</span></div>
+          <div class="filters"><label>Поиск<input placeholder="Номер, объект, адрес или заказчик" /></label><button class="primary">Применить</button></div>
+          <div class="tabs"><a aria-current="page" href="#orders">Все сроки</a><a href="#stages">Просроченные</a><a href="#stages">Ближайшие 7 дней</a><a href="#orders">Мои заказы</a></div>
+          <div class="records">
+            <article><div><small>ПР-0003</small><a href="#card">Ремонт фасада учебного корпуса</a></div><span class="pill">В работе</span><b>12 декабря</b><span>Анна Орлова</span></article>
+            <article><div><small>ПР-0004</small><a href="#card">Отделка помещения</a></div><span class="pill">Запланирован</span><b>14 декабря</b><span>Олег Крылов</span></article>
+          </div>
+        </div>
+      </section>
+      <section id="stages" class="screen">
+        <div class="head"><div><h1>Сроки этапов</h1><p>Незавершённые работы по открытым заказам.</p></div><a href="#orders">К заказам</a></div>
+        <div class="panel"><div class="panel-head"><h2>Нужны действия</h2><span>Найдено 3</span></div><div class="tabs"><a aria-current="page" href="#stages">Просроченные</a><a href="#stages">Ближайшие 7 дней</a></div>
+          <div class="records"><article><div><small>ПР-0003</small><a href="#card">Подготовить фасад</a></div><span class="pill delayed">Срок истёк</span><b>1 декабря</b><span>Анна Орлова</span></article></div>
+        </div>
+      </section>
+      <section id="card" class="screen">
+        <a href="#orders">← К заказам</a><div class="head"><div><h1>Ремонт фасада учебного корпуса</h1><p>ПР-0003 · Учебный город, участок 12</p></div><a class="primary" href="#card">Изменить статус</a></div>
+        <div class="card-grid"><div class="panel"><div class="panel-head"><h2>Этапы работ</h2><span>1 из 3</span></div><div class="records"><article><div><small>Этап 01</small><b>Осмотр и подготовка</b></div><span class="pill">Выполнен</span></article><article><div><small>Этап 02</small><b>Подготовить фасад</b></div><span class="pill delayed">Срок истёк</span></article></div></div><div class="panel history"><h2>История заказа</h2><p><strong>Работы начаты</strong><br />Диспетчер подтвердил выезд.</p></div></div>
+      </section>
+      <section id="login" class="screen login">
+        <div class="panel login-box"><strong class="brand">▧ СтройЗаказ</strong><h1>Войти в диспетчерскую</h1><label>Логин<input placeholder="Имя пользователя" /></label><label>Пароль<input type="password" /></label><a class="primary" href="#orders">Войти</a><small>Для просмотра макета откройте реестр.</small></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,1 +1,53 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>СтройЗаказ — система интерфейса</title><style>body{max-width:960px;margin:40px auto;padding:24px;background:#f4f5f2;color:#203137;font:16px/1.6 "Segoe UI",Arial}h1{font-family:Bahnschrift,"Segoe UI"}section{padding:24px;background:white;border:1px solid #ccd8ce;margin:20px 0;border-radius:7px}.colors{display:flex;gap:15px;flex-wrap:wrap}.swatch{width:105px}.swatch i{display:block;height:65px;border:1px solid #ccd8ce;border-radius:5px}a{color:#23645b}code{font-size:14px}</style><h1>СтройЗаказ</h1><p>Система диспетчерского интерфейса · версия2</p><section><h2>Композиция</h2><p>Белая шапка с подчёркнутым текущим разделом. Единая тёмная полоса общего контроля сроков. Внутри реестра: быстрый отбор, поиск и действия в одном ряду, параметры списка, таблица и пагинация. На телефоне параметры раскрываются, записи превращаются в подписанные карточки.</p><p>Карточка заказа: статус и действия → паспорт → этапы слева и история справа. Форма разделена на объект, план и ответственность, этапы и основание.</p></section><section><h2>Цвет</h2><div class="colors"><span class="swatch"><i style="background:#203137"></i>ink<br><code>#203137</code></span><span class="swatch"><i style="background:#596d70"></i>muted<br><code>#596d70</code></span><span class="swatch"><i style="background:#f4f5f2"></i>paper<br><code>#f4f5f2</code></span><span class="swatch"><i style="background:#ffffff"></i>panel<br><code>#ffffff</code></span><span class="swatch"><i style="background:#ccd8ce"></i>line<br><code>#ccd8ce</code></span><span class="swatch"><i style="background:#b84d24"></i>brand<br><code>#b84d24</code></span><span class="swatch"><i style="background:#953b19"></i>brandHover<br><code>#953b19</code></span><span class="swatch"><i style="background:#23645b"></i>teal<br><code>#23645b</code></span><span class="swatch"><i style="background:#155e75"></i>focus<br><code>#155e75</code></span><span class="swatch"><i style="background:#a52b2b"></i>danger<br><code>#a52b2b</code></span></div><p>Насыщенный оранжевый — основное действие и выбор. Просрочка: красный текст плюс слово и линия. Статусы различаются цветом и текстом; цвет не является единственным носителем смысла.</p></section><section><h2>Типографика и управление</h2><p>Заголовки Bahnschrift с системным запасным шрифтом; текст Segoe UI. Основной текст15px, таблица12px, формы14px. Зоны действий не меньше44px. Фокус3px с отступом3px. Поля имеют постоянную подпись, локальную ошибку и aria-invalid. Во время сохранения форма блокирует повторную отправку.</p></section><section><h2>Редактируемые материалы</h2><a href="prototype/index.html">Открыть восемь листов HTML-макета</a><p>Макет имеет собственные исходники HTML/CSS и SVG-схему. PDF — превью проектных листов. Снимки работающего приложения хранятся отдельно. Настоящий Figma-файл не создавался.</p></section></html>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>СтройЗаказ — оформление интерфейса</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #edf0f3; color: #192835; font: 15px/1.5 "Segoe UI", Arial, sans-serif; }
+      header { background: #182a39; color: white; padding: 18px max(16px, calc((100% - 920px) / 2)); font-size: 19px; font-weight: 650; }
+      main { max-width: 952px; margin: auto; padding: 22px 16px 40px; }
+      section { margin: 16px 0; padding: 16px 20px; background: white; border: 1px solid #d7dfe6; border-radius: 10px; box-shadow: 0 2px 6px #26384912; }
+      h1, h2 { margin: 0; }
+      h2 { font-size: 18px; }
+      p { margin: 10px 0 0; }
+      .colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin: 14px 0; }
+      .swatch i { display: block; height: 48px; margin-bottom: 5px; border: 1px solid #d7dfe6; border-radius: 6px; }
+      a { color: #244f6b; text-underline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <header>СтройЗаказ</header>
+    <main>
+      <h1>Оформление интерфейса</h1>
+      <section>
+        <h2>Композиция</h2>
+        <p>Тёмная верхняя панель отмечает открытый раздел тонким охристым штрихом. Показатели собраны в одной полосе. Фильтры и таблица размещены в общей панели с мягкой тенью. В карточке заказа текущий этап выделен цветом и статусом, историю можно просматривать отдельно.</p>
+        <p>На телефоне показатели занимают две строки, заказы показаны карточками. Вход на широком экране совмещает форму с декоративной иллюстрацией стройплощадки. На узком экране отображается форма.</p>
+      </section>
+      <section>
+        <h2>Цвет</h2>
+        <div class="colors">
+          <div class="swatch"><i style="background:#182a39"></i>Навигация<br /><code>#182a39</code></div>
+          <div class="swatch"><i style="background:#244f6b"></i>Основное действие<br /><code>#244f6b</code></div>
+          <div class="swatch"><i style="background:#f3bb76"></i>Текущий раздел<br /><code>#f3bb76</code></div>
+          <div class="swatch"><i style="background:#edf0f3"></i>Фон страницы<br /><code>#edf0f3</code></div>
+          <div class="swatch"><i style="background:#fbf0ee"></i>Фон просрочки<br /><code>#fbf0ee</code></div>
+          <div class="swatch"><i style="background:#983842"></i>Текст просрочки<br /><code>#983842</code></div>
+        </div>
+        <p>Состояния сопровождены подписями. Фокус выделяется обводкой.</p>
+      </section>
+      <section>
+        <h2>Типографика и размеры</h2>
+        <p>Segoe UI, основной текст 14 px, строки таблицы 13 px. Минимальная высота элементов управления 44 px. Радиус панелей 10 px, элементов управления 6 px.</p>
+      </section>
+      <section>
+        <h2>Макеты и исходники</h2>
+        <p><a href="revision/index.html">Четыре макета</a> · <a href="tokens.json">Параметры оформления JSON</a> · <a href="../../public/styles.css">Стили приложения</a></p>
+        <p><a href="../../public/site-login.webp">Иллюстрация для входа</a> создана для проекта с помощью генератора изображений.</p>
+      </section>
+    </main>
+  </body>
+</html>

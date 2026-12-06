@@ -26,25 +26,30 @@
           <div><dt>Завершено</dt><dd>7</dd></div>
         </dl>
         <div class="panel">
-          <header class="panel-head"><h2>Рабочий список</h2><span>Найдено 28</span></header>
-          <nav class="tabs" aria-label="Быстрые фильтры">
+          <nav class="tabs registry-tabs" aria-label="Быстрые фильтры">
             <a aria-current="true" href="#orders">Все сроки</a><a href="#stages">Просроченные</a><a href="#stages">Ближайшие 7 дней</a><a href="#orders">Мои заказы</a>
           </nav>
           <div class="filters">
             <label>Поиск<input placeholder="Номер, объект, адрес или заказчик" /></label>
-            <label>Статус<select><option>Все статусы</option><option>В работе</option></select></label>
-            <label>Ответственный<select><option>Все сотрудники</option><option>Диспетчер 01</option></select></label>
+            <details class="filter-options">
+              <summary>Параметры списка</summary>
+              <div>
+                <label>Статус<select><option>Все статусы</option><option>В работе</option></select></label>
+                <label>Ответственный<select><option>Все сотрудники</option><option>Диспетчер 01</option></select></label>
+              </div>
+            </details>
             <a class="button primary" href="#orders">Применить</a><a class="button" href="#orders">Сбросить</a>
           </div>
+          <p class="result-count">Найдено 28</p>
           <table class="orders">
             <thead>
-              <tr><th scope="col">Заказ и объект</th><th scope="col">Срок</th><th scope="col">Статус</th><th scope="col">Приоритет</th><th scope="col">Этапы</th><th scope="col">Ответственный</th></tr>
+              <tr><th scope="col">Заказ и объект</th><th scope="col">Заказчик</th><th scope="col">Статус</th><th scope="col">Срок</th><th scope="col">Этапы</th><th scope="col">Ответственный</th></tr>
             </thead>
             <tbody>
-              <tr><td><small>ПР-0003</small><a class="order-title" href="#card">Ремонт фасада учебного корпуса</a><small>Учебная улица, 12</small></td><td><time class="danger" datetime="2026-12-01">1 дек. 2026</time><small class="danger">Просрочено</small></td><td><span class="status progress">В работе</span></td><td>Высокий</td><td>1 из 3</td><td>Диспетчер 01</td></tr>
-              <tr><td><small>ПР-0007</small><a class="order-title" href="#card">Замена разводки водоснабжения</a><small>Складской проезд, 4</small></td><td><time datetime="2026-12-09">9 дек. 2026</time></td><td><span class="status progress">В работе</span></td><td>Обычный</td><td>2 из 4</td><td>Диспетчер 02</td></tr>
-              <tr><td><small>ПР-0011</small><a class="order-title" href="#card">Отделка помещения</a><small>Мастерская улица, 18</small></td><td><time datetime="2026-12-12">12 дек. 2026</time></td><td><span class="status">Запланирован</span></td><td>Обычный</td><td>0 из 3</td><td>Диспетчер 01</td></tr>
-              <tr><td><small>ПР-0015</small><a class="order-title" href="#card">Монтаж освещения</a><small>Учебная улица, 27</small></td><td><time datetime="2026-12-15">15 дек. 2026</time></td><td><span class="status">Запланирован</span></td><td>Низкий</td><td>0 из 2</td><td>Диспетчер 02</td></tr>
+              <tr><td><small>ПР-0003</small><a class="order-title" href="#card">Ремонт фасада учебного корпуса</a><small>Учебная улица, 12</small></td><td>Демо-заказчик 04</td><td><span class="status progress">В работе</span></td><td><time class="danger" datetime="2026-12-01">1 дек. 2026</time><small class="danger">Просрочено</small></td><td>1 из 3<progress value="1" max="3" aria-label="Выполнен один из трёх этапов"></progress></td><td>Диспетчер 01</td></tr>
+              <tr><td><small>ПР-0007</small><a class="order-title" href="#card">Замена разводки водоснабжения</a><small>Складской проезд, 4</small></td><td>Демо-заказчик 02</td><td><span class="status progress">В работе</span></td><td><time datetime="2026-12-09">9 дек. 2026</time></td><td>2 из 4<progress value="2" max="4" aria-label="Выполнены два из четырёх этапов"></progress></td><td>Диспетчер 02</td></tr>
+              <tr><td><small>ПР-0011</small><a class="order-title" href="#card">Отделка помещения</a><small>Мастерская улица, 18</small></td><td>Демо-заказчик 06</td><td><span class="status">Запланирован</span></td><td><time datetime="2026-12-12">12 дек. 2026</time></td><td>0 из 3<progress value="0" max="3" aria-label="Три этапа предстоит выполнить"></progress></td><td>Диспетчер 01</td></tr>
+              <tr><td><small>ПР-0015</small><a class="order-title" href="#card">Монтаж освещения</a><small>Учебная улица, 27</small></td><td>Демо-заказчик 03</td><td><span class="status">Запланирован</span></td><td><time datetime="2026-12-15">15 дек. 2026</time></td><td>0 из 2<progress value="0" max="2" aria-label="Два этапа предстоит выполнить"></progress></td><td>Диспетчер 02</td></tr>
             </tbody>
           </table>
           <footer class="pagination"><span>Страница 1 из 3</span><a class="button" href="#orders">Следующая →</a></footer>
@@ -88,13 +93,18 @@
         </div>
       </section>
       <section id="login" class="screen login">
-        <div class="panel login-box">
-          <a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a>
-          <h1>Вход в систему</h1>
-          <label>Логин<input type="email" placeholder="name@example.ru" /></label>
-          <label>Пароль<input type="password" /></label>
-          <a class="button primary" href="#orders">Войти</a>
-          <div class="demo"><strong>Демонстрационный доступ</strong><p>Выберите роль, затем нажмите «Войти».</p><div><a class="button" href="#orders">Диспетчер</a><a class="button" href="#orders">Руководитель</a></div></div>
+        <div class="panel login-frame">
+          <div class="login-visual">
+            <a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a>
+          </div>
+          <div class="login-box">
+            <a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a>
+            <h1>Вход</h1>
+            <label>Логин<input type="email" placeholder="name@example.ru" /></label>
+            <label>Пароль<input type="password" /></label>
+            <a class="button primary" href="#orders">Войти</a>
+            <div class="demo"><strong>Демонстрационный доступ</strong><p>Выберите роль, затем нажмите «Войти».</p><div><a class="button" href="#orders">Диспетчер</a><a class="button" href="#orders">Руководитель</a></div></div>
+          </div>
         </div>
       </section>
     </main>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>СтройЗаказ — макеты рабочих страниц</title>
+    <title>СтройЗаказ — Архитектурное бюро</title>
     <link rel="stylesheet" href="prototype.css" />
   </head>
   <body>
@@ -81,44 +81,57 @@
         </div>
         <div class="order-cards">
           <article class="order-card overdue" data-order="overdue mine">
-            <header><span class="reference">ПР-0003</span><span class="status progress">В работе</span></header>
-            <a class="order-title" href="#card">Ремонт фасада учебного корпуса</a>
-            <p class="address">Учебная улица, 12</p>
-            <dl class="card-metrics">
-              <div><dt>Срок</dt><dd><time class="danger" datetime="2026-12-01">1 дек.</time><small class="danger">Просрочено</small></dd></div>
-              <div><dt>Этапы</dt><dd><span>1 из 3</span><progress value="1" max="3" aria-label="Выполнено этапов"></progress></dd></div>
-            </dl>
-            <footer><span>Демо-заказчик 04</span><span>Диспетчер 01</span></footer>
+            <time class="card-date" datetime="2026-12-01" aria-label="1 декабря, просрочено"><strong>1</strong><span>дек.</span></time>
+            <div class="card-entry">
+              <header><span class="reference">ПР-0003</span><span class="status progress">В работе</span></header>
+              <a class="order-title" href="#card">Ремонт фасада учебного корпуса</a>
+              <p class="address">Учебная улица, 12</p>
+              <small class="danger">Просрочено</small>
+              <footer>
+                <span>Диспетчер 01</span>
+                <span class="card-progress">Этапы <b>1/3</b><progress value="1" max="3" aria-label="Выполнено этапов"></progress></span>
+              </footer>
+              <small class="visually-hidden">Демо-заказчик 04</small>
+            </div>
           </article>
           <article class="order-card" data-order="week">
-            <header><span class="reference">ПР-0007</span><span class="status progress">В работе</span></header>
-            <a class="order-title" href="#card">Замена разводки водоснабжения</a>
-            <p class="address">Складской проезд, 4</p>
-            <dl class="card-metrics">
-              <div><dt>Срок</dt><dd><time datetime="2026-12-09">9 дек.</time></dd></div>
-              <div><dt>Этапы</dt><dd><span>2 из 4</span><progress value="2" max="4" aria-label="Выполнено этапов"></progress></dd></div>
-            </dl>
-            <footer><span>Демо-заказчик 02</span><span>Диспетчер 02</span></footer>
+            <time class="card-date" datetime="2026-12-09" aria-label="9 декабря"><strong>9</strong><span>дек.</span></time>
+            <div class="card-entry">
+              <header><span class="reference">ПР-0007</span><span class="status progress">В работе</span></header>
+              <a class="order-title" href="#card">Замена разводки водоснабжения</a>
+              <p class="address">Складской проезд, 4</p>
+              <footer>
+                <span>Диспетчер 02</span>
+                <span class="card-progress">Этапы <b>2/4</b><progress value="2" max="4" aria-label="Выполнено этапов"></progress></span>
+              </footer>
+              <small class="visually-hidden">Демо-заказчик 02</small>
+            </div>
           </article>
           <article class="order-card" data-order="week mine">
-            <header><span class="reference">ПР-0011</span><span class="status">Запланирован</span></header>
-            <a class="order-title" href="#card">Отделка помещения</a>
-            <p class="address">Мастерская улица, 18</p>
-            <dl class="card-metrics">
-              <div><dt>Срок</dt><dd><time datetime="2026-12-12">12 дек.</time></dd></div>
-              <div><dt>Этапы</dt><dd><span>0 из 3</span><progress value="0" max="3" aria-label="Выполнено этапов"></progress></dd></div>
-            </dl>
-            <footer><span>Демо-заказчик 06</span><span>Диспетчер 01</span></footer>
+            <time class="card-date" datetime="2026-12-12" aria-label="12 декабря"><strong>12</strong><span>дек.</span></time>
+            <div class="card-entry">
+              <header><span class="reference">ПР-0011</span><span class="status">Запланирован</span></header>
+              <a class="order-title" href="#card">Отделка помещения</a>
+              <p class="address">Мастерская улица, 18</p>
+              <footer>
+                <span>Диспетчер 01</span>
+                <span class="card-progress">Этапы <b>0/3</b><progress value="0" max="3" aria-label="Выполнено этапов"></progress></span>
+              </footer>
+              <small class="visually-hidden">Демо-заказчик 06</small>
+            </div>
           </article>
           <article class="order-card" data-order="">
-            <header><span class="reference">ПР-0015</span><span class="status">Запланирован</span></header>
-            <a class="order-title" href="#card">Монтаж освещения</a>
-            <p class="address">Учебная улица, 27</p>
-            <dl class="card-metrics">
-              <div><dt>Срок</dt><dd><time datetime="2026-12-15">15 дек.</time></dd></div>
-              <div><dt>Этапы</dt><dd><span>0 из 2</span><progress value="0" max="2" aria-label="Выполнено этапов"></progress></dd></div>
-            </dl>
-            <footer><span>Демо-заказчик 03</span><span>Диспетчер 02</span></footer>
+            <time class="card-date" datetime="2026-12-15" aria-label="15 декабря"><strong>15</strong><span>дек.</span></time>
+            <div class="card-entry">
+              <header><span class="reference">ПР-0015</span><span class="status">Запланирован</span></header>
+              <a class="order-title" href="#card">Монтаж освещения</a>
+              <p class="address">Учебная улица, 27</p>
+              <footer>
+                <span>Диспетчер 02</span>
+                <span class="card-progress">Этапы <b>0/2</b><progress value="0" max="2" aria-label="Выполнено этапов"></progress></span>
+              </footer>
+              <small class="visually-hidden">Демо-заказчик 03</small>
+            </div>
           </article>
         </div>
         <p id="no-orders" class="empty" hidden>По этому запросу заказов нет.</p>

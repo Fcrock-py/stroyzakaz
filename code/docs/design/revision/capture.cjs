@@ -6,6 +6,7 @@ const { pathToFileURL } = require('node:url');
 const screens = [
   ['orders', '01-orders', 1440, 960],
   ['card', '02-order-detail', 1440, 960],
+  ['login', '03-login', 1440, 960],
   ['stages', '04-stage-mobile', 390, 844],
   ['orders', '05-orders-mobile', 390, 844],
   ['manager', '06-manager', 1440, 960],
@@ -26,13 +27,16 @@ async function capture() {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       if (section === 'orders' && width <= 390) {
         const cards = page.locator('.order-card');
-        const [first, second, navigation] = await Promise.all([
+        const [first, second, date, title, navigation] = await Promise.all([
           cards.nth(0).boundingBox(),
           cards.nth(1).boundingBox(),
+          cards.nth(0).locator('.card-date').boundingBox(),
+          cards.nth(0).locator('.order-title').boundingBox(),
           page.locator('.bottom-nav').boundingBox(),
         ]);
+        assert.ok(date.x + date.width <= title.x, 'Дата вынесена в левую колонку');
         assert.ok(first.y + first.height <= navigation.y, 'Первый заказ целиком над меню');
-        assert.ok(second.y + 48 <= navigation.y, 'Виден заголовок второго заказа');
+        assert.ok(second.y + second.height <= navigation.y, 'Второй заказ целиком над меню');
       }
       if (revealFilters) await page.locator('.filter-toggle summary').click();
       await page.screenshot({ path: join(__dirname, file + '.png') });

@@ -3,45 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>СтройЗаказ — оформление интерфейса</title>
+    <title>СтройЗаказ — «Архитектурное бюро»</title>
     <style>
       * { box-sizing: border-box; }
-      body { margin: 0; background: #f1f0eb; color: #20302b; font: 15px/1.5 "Segoe UI", Arial, sans-serif; }
-      header { background: #1c332d; color: white; padding: 18px max(16px, calc((100% - 920px) / 2)); font-size: 19px; font-weight: 650; }
+      body { margin: 0; background: #f5f0e9; color: #312822; font: 15px/1.5 "Segoe UI", Arial, sans-serif; }
+      body > header { border-bottom: 1px solid #783b35; padding: 18px max(16px, calc((100% - 920px) / 2)); font-size: 19px; font-weight: 650; }
       main { max-width: 952px; margin: auto; padding: 22px 16px 40px; }
-      section { margin: 16px 0; padding: 16px 20px; background: #fffefa; border: 1px solid #d8ded7; border-radius: 14px; box-shadow: 0 3px 10px #26392b0d; }
-      h1, h2 { margin: 0; }
-      h2 { font-size: 18px; }
+      section { margin: 16px 0; padding: 16px 20px; background: #fffcf8; border: 1px solid #ded0c2; border-radius: 3px; }
+      h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+      h2 { font-size: 22px; }
       p { margin: 10px 0 0; }
       .colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin: 14px 0; }
-      .swatch i { display: block; height: 48px; margin-bottom: 5px; border: 1px solid #d8ded7; border-radius: 9px; }
-      a { color: #224c3d; text-underline-offset: 3px; }
+      .swatch i { display: block; height: 48px; margin-bottom: 5px; border: 1px solid #ded0c2; border-radius: 3px; }
+      a { color: #783b35; text-underline-offset: 3px; }
     </style>
   </head>
   <body>
     <header>СтройЗаказ</header>
     <main>
-      <h1>Оформление интерфейса</h1>
+      <h1>Архитектурное бюро</h1>
       <section>
         <h2>Композиция</h2>
-        <p>Показатели, поиск и выдача занимают отдельные блоки. Подробные параметры открываются по кнопке «Фильтры». На телефоне заказ показан отдельной карточкой со сроком, статусом и прогрессом этапов, а список фильтров открывается снизу.</p>
+        <p>В реестре показатели, поиск и выдача занимают отдельные блоки. На телефоне срок вынесен в левую колонку карточки. Справа собраны название работ, статус и прогресс этапов. Подробные параметры открываются по кнопке «Фильтры».</p>
         <p>В карточке заказа этапы идут перед историей. Сроки сгруппированы по дате. Сводка показывает приоритетные заказы и загрузку диспетчеров.</p>
       </section>
       <section>
         <h2>Цвет</h2>
         <div class="colors">
-          <div class="swatch"><i style="background:#1c332d"></i>Навигация<br /><code>#1c332d</code></div>
-          <div class="swatch"><i style="background:#224c3d"></i>Основное действие<br /><code>#224c3d</code></div>
-          <div class="swatch"><i style="background:#f3bb76"></i>Текущий раздел<br /><code>#f3bb76</code></div>
-          <div class="swatch"><i style="background:#f1f0eb"></i>Фон страницы<br /><code>#f1f0eb</code></div>
-          <div class="swatch"><i style="background:#faecdd"></i>Фон просрочки<br /><code>#faecdd</code></div>
-          <div class="swatch"><i style="background:#87451e"></i>Текст просрочки<br /><code>#87451e</code></div>
+          <div class="swatch"><i style="background:#312822"></i>Основной текст<br /><code>#312822</code></div>
+          <div class="swatch"><i style="background:#783b35"></i>Основное действие<br /><code>#783b35</code></div>
+          <div class="swatch"><i style="background:#b87b63"></i>Тёплый акцент<br /><code>#b87b63</code></div>
+          <div class="swatch"><i style="background:#f5f0e9"></i>Фон страницы<br /><code>#f5f0e9</code></div>
+          <div class="swatch"><i style="background:#fffcf8"></i>Карточки<br /><code>#fffcf8</code></div>
+          <div class="swatch"><i style="background:#8b3c2d"></i>Просрочка<br /><code>#8b3c2d</code></div>
         </div>
         <p>Состояния сопровождены подписями. Фокус выделяется обводкой.</p>
       </section>
       <section>
         <h2>Типографика и размеры</h2>
-        <p>Segoe UI, основной текст 14 px, строки таблицы 13 px. Минимальная высота элементов управления 44 px. Радиус панелей 14 px, элементов управления 9 px.</p>
+        <p>Georgia используется в главных заголовках и названиях заказов, Segoe UI — в тексте и элементах управления. Основной текст 14 px, строки таблицы 13 px. Минимальная высота элементов управления 44 px. Радиус панелей и элементов управления 3 px.</p>
       </section>
       <section>
         <h2>Макеты и исходники</h2>

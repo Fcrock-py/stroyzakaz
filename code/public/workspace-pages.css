@@ -2,24 +2,25 @@
 .order-detail-layout,
 .stage-agenda,
 .manager-layout {
-  --page-rule: #dbe1d8;
-  --page-tint: #eaf1e9;
-  --page-accent: #224c3d;
-  --page-overdue: #85461d;
-  --page-overdue-bg: #f7ede3;
-  --page-shadow: 0 2px 6px #20302b0d;
+  --page-rule: var(--line);
+  --page-tint: #f4e9e2;
+  --page-accent: var(--brand);
+  --page-overdue: var(--danger);
+  --page-overdue-bg: #f2e3dd;
+  --page-shadow: 0 2px 3px #442a2210;
 }
 
 .order-passport,
 .stage-agenda .agenda-toolbar,
 .stage-agenda .agenda-day {
   border: 1px solid var(--page-rule);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--radius);
+  background: var(--panel);
   box-shadow: var(--page-shadow);
 }
 .order-passport {
   margin-bottom: 20px;
+  border-top: 2px solid var(--page-accent);
 }
 .passport-intro {
   display: flex;
@@ -50,10 +51,11 @@
 }
 .passport-labels .code {
   margin: 0;
+  color: var(--page-accent);
 }
 .passport-address {
   margin: 7px 0 0;
-  color: #53635b;
+  color: var(--muted);
 }
 .passport-actions {
   align-self: center;
@@ -63,8 +65,7 @@
   grid-template-columns: 1.15fr 1.15fr 1fr 1fr;
   margin: 0;
   border-top: 1px solid var(--page-rule);
-  border-radius: 0 0 16px 16px;
-  background: #f8faf6;
+  background: #f8f2eb;
 }
 .passport-grid > div {
   min-width: 0;
@@ -76,7 +77,7 @@
 }
 .passport-grid dt {
   margin-bottom: 4px;
-  color: #53635b;
+  color: var(--muted);
   font-size: 12px;
 }
 .passport-grid dd {
@@ -84,9 +85,13 @@
   font-weight: 650;
   overflow-wrap: anywhere;
 }
+.passport-grid > div:nth-child(3) dd,
+.passport-grid > div:nth-child(4) dd {
+  font-variant-numeric: tabular-nums;
+}
 .passport-grid dd small {
   display: block;
-  color: #53635b;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 400;
 }
@@ -102,13 +107,20 @@
 .manager-layout .panel {
   margin: 0;
   border-color: var(--page-rule);
-  border-radius: 16px;
+  border-radius: var(--radius);
   box-shadow: var(--page-shadow);
 }
 .order-detail-layout .panel-head,
 .manager-layout .panel-head {
   padding: 14px 18px;
   border-color: var(--page-rule);
+  background: #fcf7f0;
+}
+.order-detail-layout .panel-head h2,
+.manager-layout .panel-head h2,
+.stage-agenda .agenda-day-heading h2 {
+  font: 400 clamp(18px, 2vw, 22px)/1.15 Georgia, "Times New Roman", serif;
+  letter-spacing: -.025em;
 }
 .order-detail-layout .stage-title progress {
   min-width: 110px;
@@ -127,16 +139,40 @@
 .order-detail-layout .stage-number {
   width: 30px;
   height: 30px;
+  border-radius: 2px;
+  border-color: var(--page-rule);
+  color: var(--page-accent);
+  background: var(--panel);
+  font: 500 16px/1 Georgia, "Times New Roman", serif;
+}
+.order-detail-layout .stage.done .stage-number {
+  color: #fffaf7;
+  background: var(--page-accent);
+}
+.order-detail-layout .stage.doing .stage-number {
+  border-color: #c9a99a;
+  background: #f6e8df;
+}
+.order-detail-layout .stage:target,
+.order-detail-layout .stage:focus {
+  background: #f1e1dc;
+  box-shadow: inset 3px 0 var(--page-accent);
+}
+.order-detail-layout .stage:focus {
+  outline: 2px solid var(--page-accent);
+  outline-offset: -2px;
 }
 .order-detail-layout .stage-copy h3 {
   margin: 2px 0 6px;
+  font: 650 17px/1.26 Georgia, "Times New Roman", serif;
 }
 .order-detail-layout .stage-actions {
   margin-left: 0;
 }
 .stage-meta time {
-  color: #53635b;
+  color: var(--muted);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .history-panel summary {
   min-height: 48px;
@@ -167,6 +203,14 @@
 .history-body > button {
   margin: 0 18px 16px;
 }
+.order-detail-layout .timeline li {
+  border-color: #cbb6a7;
+}
+.order-detail-layout .timeline li::before {
+  border-radius: 1px;
+  background: var(--page-accent);
+  outline-color: var(--panel);
+}
 
 .stage-agenda {
   display: grid;
@@ -178,7 +222,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 14px;
-  padding: 8px 12px;
+  padding: 2px 12px 0;
 }
 .agenda-periods {
   display: flex;
@@ -186,36 +230,49 @@
   flex-wrap: wrap;
 }
 .agenda-period {
-  border-color: transparent;
-  border-radius: 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
 }
-.agenda-period[aria-pressed='true'] {
-  border-color: #b7c8b7;
-  color: var(--page-accent);
+.agenda-period:hover {
   background: var(--page-tint);
 }
+.agenda-period[aria-pressed='true'] {
+  border-bottom-color: var(--page-accent);
+  color: var(--page-accent);
+  background: transparent;
+}
 .agenda-count {
-  color: #53635b;
+  color: var(--muted);
   font-size: 13px;
+}
+.stage-agenda .agenda-day {
+  display: grid;
+  grid-template-columns: minmax(145px, .7fr) minmax(0, 3fr);
+  overflow: hidden;
 }
 .stage-agenda .agenda-day-heading {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-direction: column;
   gap: 5px 12px;
-  padding: 10px 16px;
-  border-radius: 16px 16px 0 0;
-  background: #f7f9f4;
+  padding: 14px 16px;
+  border-inline-end: 1px solid var(--page-rule);
+  background: #f6eee7;
 }
 .stage-agenda .agenda-day-heading h2 {
-  font-size: 16px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.stage-agenda .agenda-day-heading:has(.agenda-overdue) {
+  background: var(--page-overdue-bg);
+}
+.stage-agenda .agenda-day-heading:has(.agenda-overdue) h2 {
+  color: var(--page-accent);
 }
 .agenda-overdue {
-  padding: 3px 8px;
-  border-radius: 7px;
   color: var(--page-overdue);
-  background: var(--page-overdue-bg);
   font-size: 12px;
   font-weight: 650;
 }
@@ -226,6 +283,9 @@
   padding: 8px 16px;
   border-color: var(--page-rule);
 }
+.stage-agenda .stage-due-list li:first-child {
+  border-top: 0;
+}
 .stage-agenda .stage-due-list .sub {
   margin: 0 0 2px;
   font-size: 12px;
@@ -234,6 +294,8 @@
   display: block;
   align-content: center;
   overflow-wrap: anywhere;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
 }
 .stage-agenda .pagination {
   padding-block: 4px;
@@ -243,6 +305,20 @@
 .manager-context {
   display: grid;
   gap: 14px;
+}
+.kpis:has(+ .manager-layout) {
+  border-color: var(--line);
+  border-inline: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kpis:has(+ .manager-layout) article > strong {
+  font: 400 28px/1 Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.kpis:has(+ .manager-layout) .overdue-metric {
+  background: #f2e3dd;
 }
 .manager-priorities,
 .manager-load,
@@ -271,6 +347,8 @@
   min-height: 44px;
   align-items: center;
   color: var(--page-accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
 }
 .priority-status {
   display: grid;
@@ -279,8 +357,8 @@
 }
 .priority-due {
   color: var(--page-overdue);
-  font-size: 13px;
-  font-weight: 650;
+  font: 500 16px/1.2 Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 .manager-load li,
@@ -296,6 +374,16 @@
 }
 .manager-load progress {
   margin-top: 7px;
+}
+.order-detail-layout progress::-webkit-progress-bar,
+.manager-layout progress::-webkit-progress-bar {
+  border-radius: 1px;
+  background: #e6d9cd;
+}
+.order-detail-layout progress::-webkit-progress-value,
+.manager-layout progress::-webkit-progress-value {
+  border-radius: 1px;
+  background: var(--page-accent);
 }
 .manager-load p {
   margin: 5px 0 0;
@@ -324,6 +412,18 @@
   }
   .order-detail-layout .stage-actions {
     grid-column: 2;
+  }
+  .stage-agenda .agenda-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-agenda .agenda-day-heading {
+    justify-content: space-between;
+    align-items: baseline;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-block: 10px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--page-rule);
   }
   .stage-agenda .stage-due-list li {
     grid-template-columns: minmax(0, 1fr) minmax(0, auto);

@@ -5,17 +5,18 @@
   min-height: 520px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: 0 14px 40px #182a391c;
+  box-shadow: 0 12px 28px #442a2217;
 }
 
 .login-artwork {
   grid-area: 1 / 1;
   background:
-    linear-gradient(140deg, #16293869, #162938bc),
+    linear-gradient(140deg, #3e282d8f, #36201eb9),
     url('/site-login.webp') center / cover,
-    #233b4d;
+    #533c39;
+  filter: sepia(.35);
 }
 
 .login-brandmark {
@@ -34,7 +35,7 @@
 .login-brandmark img {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 2px;
   outline: 1px solid #ffffff42;
 }
 
@@ -45,8 +46,11 @@
 }
 
 .login-credentials h1 {
-  margin-bottom: 20px;
-  font-size: 28px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--brand);
+  font: 400 34px/1.05 Georgia, "Times New Roman", serif;
+  letter-spacing: -.04em;
 }
 
 .login-credentials form {
@@ -127,6 +131,6 @@
 
   .login-credentials h1 {
     margin-bottom: 14px;
-    font-size: 25px;
+    font-size: 29px;
   }
 }

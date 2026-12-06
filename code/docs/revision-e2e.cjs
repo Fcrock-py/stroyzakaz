@@ -59,7 +59,7 @@ async function check() {
     );
     assert.equal(
       await page.locator(detailUrl.hash).evaluate((stage) => getComputedStyle(stage).backgroundColor),
-      'rgb(228, 238, 251)',
+      'rgb(241, 225, 220)',
     );
     const historyPanel = page.locator('details.history-panel');
     assert.equal(await historyPanel.evaluate((details) => details.open), true);

@@ -154,16 +154,20 @@ function shell() {
       a.setAttribute('aria-current', 'page');
     $('#nav').append(a);
   }
-  for (const [url, text] of [
-    ['/orders', 'Заказы'],
-    ['/deadlines', 'Сроки'],
-    ['/stage-deadlines', 'Этапы'],
+  for (const [url, text, glyph] of [
+    ['/orders', 'Заказы', 'orders'],
+    ['/deadlines', 'Сроки', 'deadlines'],
+    ['/stage-deadlines', 'Этапы', 'stages'],
     [
       user.role === 'manager' ? '/overview' : '/guide',
       user.role === 'manager' ? 'Сводка' : 'Правила',
+      user.role === 'manager' ? 'overview' : 'guide',
     ],
   ]) {
-    const a = link(text, url);
+    const a = link('', url);
+    const symbol = h('span', '', 'nav-symbol nav-symbol-' + glyph);
+    symbol.setAttribute('aria-hidden', 'true');
+    a.append(symbol, text);
     if (
       location.pathname === url ||
       (url === '/orders' && /^\/orders\/(?:new|\d+(?:\/edit)?)\/?$/.test(location.pathname))
@@ -385,32 +389,42 @@ function ordersTable(items) {
 }
 function orderCards(items) {
   const list = h('ul', '', 'order-cards');
+  const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'short', timeZone: 'UTC' });
+  const currentYear = new Date().getUTCFullYear();
   for (const order of items) {
     const item = h('li', '', 'order-card' + (order.overdue ? ' order-card-overdue' : ''));
+    const deadline = h('time', '', 'order-card-due');
+    const day = Number(order.due_date.slice(-2));
+    const month = monthFormat.format(new Date(order.due_date + 'T12:00:00Z'));
+    deadline.dateTime = order.due_date;
+    deadline.setAttribute('aria-label', date(order.due_date));
+    deadline.append(h('strong', String(day)), h('span', month));
+    const year = Number(order.due_date.slice(0, 4));
+    if (year !== currentYear) deadline.append(h('small', String(year)));
+
+    const body = h('div', '', 'order-card-body');
     const top = h('div', '', 'order-card-top');
     const id = h('span', order.code, 'order-card-code');
     top.append(id, badge(order.status));
 
     const name = link(order.title, '/orders/' + order.id, 'order-title');
     const address = h('p', order.address, 'order-card-address');
-    const facts = h('div', '', 'order-card-facts');
-    const due = h('div', '', 'order-card-due');
-    const dateLabel = order.overdue ? 'Просрочен' : 'Срок';
-    const deadline = h('time', order.due_date.split('-').reverse().join('.'));
-    deadline.dateTime = order.due_date;
-    due.append(h('span', dateLabel), deadline);
+    body.append(top, name, address);
+    if (order.overdue) body.append(h('p', 'Просрочен', 'order-card-late'));
     const stages = h('div', '', 'order-card-stages');
-    const count = h('strong', order.stage_done + ' / ' + order.stage_total);
+    const count = h('strong', order.stage_done + '/' + order.stage_total);
     const meter = h('progress');
     meter.max = order.stage_total;
     meter.value = order.stage_done;
     meter.setAttribute('aria-label', 'Этапы: ' + count.textContent);
     stages.append(h('span', 'Этапы'), count, meter);
-    facts.append(due, stages);
 
-    const people = h('p', '', 'order-card-people');
-    people.append(h('span', order.client_name), h('span', order.assignee_name || 'Не назначен'));
-    item.append(top, name, address, facts, people);
+    const footer = h('footer', '', 'order-card-footer');
+    const people = h('div', '', 'order-card-people');
+    people.append(h('strong', order.assignee_name || 'Не назначен'), h('span', order.client_name));
+    footer.append(people, stages);
+    body.append(footer);
+    item.append(deadline, body);
     if (order.priority === 'high') id.append(h('small', 'Высокий приоритет', 'order-card-priority'));
     list.append(item);
   }

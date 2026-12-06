@@ -58,6 +58,7 @@ Playwright/Chromium нужны только инструментам QA; PLAYWRI
 - [Контракт OpenAPI](docs/openapi.json) содержит 15 путей и 19 операций.
 - [ER-диаграмма draw.io](docs/ER.drawio), [просмотр ER](docs/ER.svg) и [схема с демоданными](db/).
 - [Макеты обновлённого интерфейса](docs/design/revision/index.html) содержат реестр, карточку, вход и сроки этапов на мобильном. HTML открывается локально.
+- [Оформление интерфейса](docs/design/brandbook.html) описывает цвета, типографику и визуальную иерархию экранов.
 - [Скриншоты приложения](../screenshots/) и [отчёт Word](../report/StroyZakaz-Report.docx).
 
 ## Ограничения

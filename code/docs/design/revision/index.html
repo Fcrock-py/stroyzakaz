@@ -3,113 +3,354 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>СтройЗаказ — макет интерфейса</title>
+    <title>СтройЗаказ — макеты рабочих страниц</title>
     <link rel="stylesheet" href="prototype.css" />
   </head>
   <body>
+    <a class="skip" href="#workspace">К содержанию</a>
     <header class="top">
       <div class="top-inner">
         <a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a>
-        <nav class="desktop-nav" aria-label="Экраны макета">
-          <a href="#orders">Заказы</a><a href="#stages">Сроки</a><a href="#stages">Этапы</a><a href="#card">Карточка</a>
+        <nav class="desktop-nav" aria-label="Разделы">
+          <a data-nav="orders" href="#orders">Заказы</a><a data-nav="stages" href="#stages">Сроки этапов</a><a data-nav="manager" href="#manager">Сводка</a>
         </nav>
         <div class="who"><span>Диспетчер 01</span><a class="button" href="#login">Выйти</a></div>
       </div>
     </header>
-    <main>
+    <main id="workspace">
       <section id="orders" class="screen">
-        <header class="page-head"><h1>Реестр заказов</h1><a class="button primary" href="#card">+ Новый заказ</a></header>
-        <dl class="kpis" aria-label="Показатели заказов">
-          <div><dt>Активные заказы</dt><dd>18</dd></div>
-          <div><dt>Просрочено</dt><dd class="danger">5</dd></div>
+        <header class="page-head"><h1>Реестр заказов</h1><a class="button primary" href="#card">＋ Новый заказ</a></header>
+        <dl class="kpis registry-kpis" aria-label="Показатели заказов">
+          <div><dt>Активные</dt><dd>18</dd></div>
+          <div class="urgent"><dt>Просрочены</dt><dd>5</dd></div>
           <div><dt>На 7 дней</dt><dd>6</dd></div>
-          <div><dt>Завершено</dt><dd>7</dd></div>
         </dl>
-        <div class="panel">
-          <nav class="tabs registry-tabs" aria-label="Быстрые фильтры">
-            <a aria-current="true" href="#orders">Все сроки</a><a href="#stages">Просроченные</a><a href="#stages">Ближайшие 7 дней</a><a href="#orders">Мои заказы</a>
-          </nav>
-          <div class="filters">
-            <label>Поиск<input placeholder="Номер, объект, адрес или заказчик" /></label>
-            <details class="filter-options">
-              <summary>Параметры списка</summary>
-              <div>
-                <label>Статус<select><option>Все статусы</option><option>В работе</option></select></label>
-                <label>Ответственный<select><option>Все сотрудники</option><option>Диспетчер 01</option></select></label>
+        <div class="control-panel">
+          <form class="toolbar" role="search" aria-label="Поиск заказов">
+            <label class="search"><span class="visually-hidden">Поиск по заказам</span><input type="search" placeholder="Поиск по заказам" /></label>
+            <details class="filter-toggle">
+              <summary class="button"><span class="filter-icon" aria-hidden="true"></span>Фильтры</summary>
+              <div class="filter-flyout">
+                <label>Статус<select name="status"><option value="">Любой</option><option>В работе</option><option>Запланирован</option></select></label>
+                <label>Ответственный<select name="assignee"><option value="">Любой</option><option>Диспетчер 01</option><option>Диспетчер 02</option></select></label>
+                <button class="button primary" type="submit">Показать заказы</button>
               </div>
             </details>
-            <a class="button primary" href="#orders">Применить</a><a class="button" href="#orders">Сбросить</a>
+          </form>
+          <div class="quick-tabs" aria-label="Быстрые отборы">
+            <button type="button" data-quick="" aria-pressed="true">Все</button>
+            <button type="button" data-quick="overdue" aria-pressed="false">Просрочены</button>
+            <button type="button" data-quick="week" aria-pressed="false">7 дней</button>
+            <button type="button" data-quick="mine" aria-pressed="false">Мои</button>
           </div>
-          <p class="result-count">Найдено 28</p>
+        </div>
+        <div class="result-head"><h2>Заказы</h2><span class="count" id="order-count" aria-live="polite">28</span></div>
+        <div class="panel table-panel">
           <table class="orders">
             <thead>
               <tr><th scope="col">Заказ и объект</th><th scope="col">Заказчик</th><th scope="col">Статус</th><th scope="col">Срок</th><th scope="col">Этапы</th><th scope="col">Ответственный</th></tr>
             </thead>
             <tbody>
-              <tr><td><small>ПР-0003</small><a class="order-title" href="#card">Ремонт фасада учебного корпуса</a><small>Учебная улица, 12</small></td><td>Демо-заказчик 04</td><td><span class="status progress">В работе</span></td><td><time class="danger" datetime="2026-12-01">1 дек. 2026</time><small class="danger">Просрочено</small></td><td>1 из 3<progress value="1" max="3" aria-label="Выполнен один из трёх этапов"></progress></td><td>Диспетчер 01</td></tr>
-              <tr><td><small>ПР-0007</small><a class="order-title" href="#card">Замена разводки водоснабжения</a><small>Складской проезд, 4</small></td><td>Демо-заказчик 02</td><td><span class="status progress">В работе</span></td><td><time datetime="2026-12-09">9 дек. 2026</time></td><td>2 из 4<progress value="2" max="4" aria-label="Выполнены два из четырёх этапов"></progress></td><td>Диспетчер 02</td></tr>
-              <tr><td><small>ПР-0011</small><a class="order-title" href="#card">Отделка помещения</a><small>Мастерская улица, 18</small></td><td>Демо-заказчик 06</td><td><span class="status">Запланирован</span></td><td><time datetime="2026-12-12">12 дек. 2026</time></td><td>0 из 3<progress value="0" max="3" aria-label="Три этапа предстоит выполнить"></progress></td><td>Диспетчер 01</td></tr>
-              <tr><td><small>ПР-0015</small><a class="order-title" href="#card">Монтаж освещения</a><small>Учебная улица, 27</small></td><td>Демо-заказчик 03</td><td><span class="status">Запланирован</span></td><td><time datetime="2026-12-15">15 дек. 2026</time></td><td>0 из 2<progress value="0" max="2" aria-label="Два этапа предстоит выполнить"></progress></td><td>Диспетчер 02</td></tr>
+                <tr data-order="overdue mine">
+                  <td><small class="reference">ПР-0003</small><a class="order-title" href="#card">Ремонт фасада учебного корпуса</a><small>Учебная улица, 12</small></td>
+                  <td>Демо-заказчик 04</td><td><span class="status progress">В работе</span></td><td><time class="danger" datetime="2026-12-01">1 дек.</time><small class="danger">Просрочено</small></td>
+                  <td><span>1 из 3</span><progress value="1" max="3" aria-label="Выполнено этапов"></progress></td>
+                  <td>Диспетчер 01</td>
+                </tr>
+                <tr data-order="week">
+                  <td><small class="reference">ПР-0007</small><a class="order-title" href="#card">Замена разводки водоснабжения</a><small>Складской проезд, 4</small></td>
+                  <td>Демо-заказчик 02</td><td><span class="status progress">В работе</span></td><td><time datetime="2026-12-09">9 дек.</time></td>
+                  <td><span>2 из 4</span><progress value="2" max="4" aria-label="Выполнено этапов"></progress></td>
+                  <td>Диспетчер 02</td>
+                </tr>
+                <tr data-order="week mine">
+                  <td><small class="reference">ПР-0011</small><a class="order-title" href="#card">Отделка помещения</a><small>Мастерская улица, 18</small></td>
+                  <td>Демо-заказчик 06</td><td><span class="status">Запланирован</span></td><td><time datetime="2026-12-12">12 дек.</time></td>
+                  <td><span>0 из 3</span><progress value="0" max="3" aria-label="Выполнено этапов"></progress></td>
+                  <td>Диспетчер 01</td>
+                </tr>
+                <tr data-order="">
+                  <td><small class="reference">ПР-0015</small><a class="order-title" href="#card">Монтаж освещения</a><small>Учебная улица, 27</small></td>
+                  <td>Демо-заказчик 03</td><td><span class="status">Запланирован</span></td><td><time datetime="2026-12-15">15 дек.</time></td>
+                  <td><span>0 из 2</span><progress value="0" max="2" aria-label="Выполнено этапов"></progress></td>
+                  <td>Диспетчер 02</td>
+                </tr>
             </tbody>
           </table>
-          <footer class="pagination"><span>Страница 1 из 3</span><a class="button" href="#orders">Следующая →</a></footer>
+          <footer class="pagination"><span>Страница 1 из 3</span><a class="button" href="#stages">Сроки этапов →</a></footer>
         </div>
-      </section>
-      <section id="stages" class="screen">
-        <header class="page-head"><h1>Сроки этапов</h1><a class="button" href="#orders">К заказам</a></header>
-        <div class="panel">
-          <header class="panel-head"><h2>Просроченные этапы</h2><span>Найдено 3</span></header>
-          <nav class="tabs" aria-label="Период"><a aria-current="true" href="#stages">Просроченные</a><a href="#stages">Ближайшие 7 дней</a></nav>
-          <ul class="stage-list">
-            <li><div><small>ПР-0003 · Ремонт фасада</small><a class="order-title" href="#card">Подготовка фасада</a></div><div><time class="danger" datetime="2026-12-01">1 дек. 2026</time><small>Диспетчер 01</small></div></li>
-            <li><div><small>ПР-0013 · Ремонт отопления</small><a class="order-title" href="#card">Проверить давление в системе</a></div><div><time class="danger" datetime="2026-12-02">2 дек. 2026</time><small>Диспетчер 02</small></div></li>
-            <li><div><small>ПР-0014 · Замена остекления</small><a class="order-title" href="#card">Принять стеклопакеты</a></div><div><time class="danger" datetime="2026-12-03">3 дек. 2026</time><small>Диспетчер 01</small></div></li>
-          </ul>
+        <div class="order-cards">
+          <article class="order-card overdue" data-order="overdue mine">
+            <header><span class="reference">ПР-0003</span><span class="status progress">В работе</span></header>
+            <a class="order-title" href="#card">Ремонт фасада учебного корпуса</a>
+            <p class="address">Учебная улица, 12</p>
+            <dl class="card-metrics">
+              <div><dt>Срок</dt><dd><time class="danger" datetime="2026-12-01">1 дек.</time><small class="danger">Просрочено</small></dd></div>
+              <div><dt>Этапы</dt><dd><span>1 из 3</span><progress value="1" max="3" aria-label="Выполнено этапов"></progress></dd></div>
+            </dl>
+            <footer><span>Демо-заказчик 04</span><span>Диспетчер 01</span></footer>
+          </article>
+          <article class="order-card" data-order="week">
+            <header><span class="reference">ПР-0007</span><span class="status progress">В работе</span></header>
+            <a class="order-title" href="#card">Замена разводки водоснабжения</a>
+            <p class="address">Складской проезд, 4</p>
+            <dl class="card-metrics">
+              <div><dt>Срок</dt><dd><time datetime="2026-12-09">9 дек.</time></dd></div>
+              <div><dt>Этапы</dt><dd><span>2 из 4</span><progress value="2" max="4" aria-label="Выполнено этапов"></progress></dd></div>
+            </dl>
+            <footer><span>Демо-заказчик 02</span><span>Диспетчер 02</span></footer>
+          </article>
+          <article class="order-card" data-order="week mine">
+            <header><span class="reference">ПР-0011</span><span class="status">Запланирован</span></header>
+            <a class="order-title" href="#card">Отделка помещения</a>
+            <p class="address">Мастерская улица, 18</p>
+            <dl class="card-metrics">
+              <div><dt>Срок</dt><dd><time datetime="2026-12-12">12 дек.</time></dd></div>
+              <div><dt>Этапы</dt><dd><span>0 из 3</span><progress value="0" max="3" aria-label="Выполнено этапов"></progress></dd></div>
+            </dl>
+            <footer><span>Демо-заказчик 06</span><span>Диспетчер 01</span></footer>
+          </article>
+          <article class="order-card" data-order="">
+            <header><span class="reference">ПР-0015</span><span class="status">Запланирован</span></header>
+            <a class="order-title" href="#card">Монтаж освещения</a>
+            <p class="address">Учебная улица, 27</p>
+            <dl class="card-metrics">
+              <div><dt>Срок</dt><dd><time datetime="2026-12-15">15 дек.</time></dd></div>
+              <div><dt>Этапы</dt><dd><span>0 из 2</span><progress value="0" max="2" aria-label="Выполнено этапов"></progress></dd></div>
+            </dl>
+            <footer><span>Демо-заказчик 03</span><span>Диспетчер 02</span></footer>
+          </article>
         </div>
+        <p id="no-orders" class="empty" hidden>По этому запросу заказов нет.</p>
       </section>
       <section id="card" class="screen">
         <a class="back" href="#orders">← К заказам</a>
-        <header class="page-head"><div><h1>Ремонт фасада учебного корпуса</h1><p class="meta">ПР-0003 · Учебная улица, 12</p></div><a class="button primary" href="#card">Редактировать</a></header>
+        <header class="page-head">
+          <div>
+            <p class="meta">ПР-0003 <span class="status progress">В работе</span></p>
+            <h1>Ремонт фасада учебного корпуса</h1>
+            <p class="meta">Учебная улица, 12</p>
+          </div>
+          <a class="button primary" href="#stages">Сроки этапов</a>
+        </header>
         <dl class="facts">
-          <div><dt>Статус</dt><dd><span class="status progress">В работе</span></dd></div>
           <div><dt>Срок заказа</dt><dd><time class="danger" datetime="2026-12-01">1 декабря 2026</time></dd></div>
-          <div><dt>Приоритет</dt><dd>Высокий</dd></div>
+          <div><dt>Готовность</dt><dd>1 из 3 этапов</dd></div>
+          <div><dt>Заказчик</dt><dd>Демо-заказчик 04</dd></div>
           <div><dt>Ответственный</dt><dd>Диспетчер 01</dd></div>
         </dl>
         <div class="detail">
-          <div class="panel"><header class="panel-head"><h2>Этапы работ</h2><span>Выполнен 1 из 3</span></header>
+          <div class="panel">
+            <header class="panel-head"><h2>Этапы работ</h2><span>3 этапа</span></header>
             <ol class="steps">
-              <li><div><h3>Осмотр и подготовка</h3><span>20 ноября 2026</span></div><span class="status complete">Выполнен</span></li>
-              <li><div><h3>Подготовка фасада</h3><span class="danger">1 декабря 2026</span></div><span class="status progress">В работе</span></li>
-              <li><div><h3>Приёмка работ</h3><span>10 декабря 2026</span></div><span class="status">Запланирован</span></li>
+              <li>
+                <span class="step-index" aria-hidden="true">1</span>
+                <div><h3>Осмотр и подготовка</h3><time datetime="2026-11-20">20 ноября</time></div>
+                <span class="status complete">Выполнен</span>
+              </li>
+              <li>
+                <span class="step-index" aria-hidden="true">2</span>
+                <div><h3>Подготовка фасада</h3><time class="danger" datetime="2026-12-01">1 декабря · Просрочен</time></div>
+                <span class="status progress">В работе</span>
+              </li>
+              <li>
+                <span class="step-index" aria-hidden="true">3</span>
+                <div><h3>Приёмка работ</h3><time datetime="2026-12-10">10 декабря</time></div>
+                <span class="status">Запланирован</span>
+              </li>
             </ol>
           </div>
-          <div class="panel"><header class="panel-head"><h2>История заказа</h2></header>
+          <details class="panel history-panel">
+            <summary class="panel-head"><h2>История заказа</h2><span>3 события</span></summary>
             <ul class="history">
-              <li><h3>Работы начаты</h3><p>Диспетчер подтвердил выезд.</p><small>24 ноября 2026 · Диспетчер 01</small></li>
-              <li><h3>Назначен ответственный</h3><p>Заказ передан в работу после согласования сметы.</p><small>22 ноября 2026 · Руководитель</small></li>
+              <li><h3>Подготовка фасада начата</h3><small><time datetime="2026-12-01">1 декабря</time> · Диспетчер 01</small></li>
+              <li><h3>Подтверждён выезд на объект</h3><small><time datetime="2026-11-24">24 ноября</time> · Диспетчер 01</small></li>
+              <li><h3>Назначен ответственный</h3><small><time datetime="2026-11-22">22 ноября</time> · Руководитель</small></li>
+            </ul>
+          </details>
+        </div>
+      </section>
+      <section id="stages" class="screen">
+        <header class="page-head">
+          <div><h1>Сроки этапов</h1><p class="meta" id="stage-count" aria-live="polite">3 этапа требуют внимания</p></div>
+          <a class="button" href="#orders">К заказам</a>
+        </header>
+        <div class="tabs" aria-label="Период">
+          <button type="button" data-stage-period="overdue" aria-pressed="true">Просроченные</button>
+          <button type="button" data-stage-period="week" aria-pressed="false">Ближайшие 7 дней</button>
+        </div>
+        <div class="due-groups" data-stage-list="overdue">
+          <section class="panel due-group">
+            <header class="due-heading"><h2><time datetime="2026-12-01">1 декабря</time></h2><span>2 этапа</span></header>
+            <ul class="stage-list">
+              <li>
+                <div><a class="order-title" href="#card">Подготовка фасада</a><small>ПР-0003 · Ремонт фасада</small></div>
+                <div><span class="status danger">Просрочен</span><small>Диспетчер 01</small></div>
+              </li>
+              <li>
+                <div><a class="order-title" href="#card">Проверить давление</a><small>ПР-0013 · Ремонт отопления</small></div>
+                <div><span class="status danger">Просрочен</span><small>Диспетчер 02</small></div>
+              </li>
+            </ul>
+          </section>
+          <section class="panel due-group">
+            <header class="due-heading"><h2><time datetime="2026-12-03">3 декабря</time></h2><span>1 этап</span></header>
+            <ul class="stage-list">
+              <li>
+                <div><a class="order-title" href="#card">Принять стеклопакеты</a><small>ПР-0014 · Замена остекления</small></div>
+                <div><span class="status danger">Просрочен</span><small>Диспетчер 01</small></div>
+              </li>
+            </ul>
+          </section>
+        </div>
+        <div class="due-groups" data-stage-list="week" hidden>
+          <section class="panel due-group">
+            <header class="due-heading"><h2><time datetime="2026-12-09">9 декабря</time></h2><span>1 этап</span></header>
+            <ul class="stage-list">
+              <li><div><a class="order-title" href="#card">Проверить новую разводку</a><small>ПР-0007 · Водоснабжение</small></div><div><span class="status progress">В работе</span><small>Диспетчер 02</small></div></li>
+            </ul>
+          </section>
+          <section class="panel due-group">
+            <header class="due-heading"><h2><time datetime="2026-12-10">10 декабря</time></h2><span>1 этап</span></header>
+            <ul class="stage-list">
+              <li><div><a class="order-title" href="#card">Приёмка работ</a><small>ПР-0003 · Ремонт фасада</small></div><div><span class="status">Запланирован</span><small>Диспетчер 01</small></div></li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <section id="manager" class="screen">
+        <header class="page-head">
+          <div><h1>Сводка руководителя</h1><p class="meta">По состоянию на 6 декабря</p></div>
+          <a class="button" href="#orders">Открыть реестр</a>
+        </header>
+        <dl class="kpis" aria-label="Показатели заказов">
+          <div><dt>Активных</dt><dd>18</dd></div>
+          <div><dt>Просрочено</dt><dd class="danger">5</dd></div>
+          <div><dt>На 7 дней</dt><dd>6</dd></div>
+          <div><dt>Завершено</dt><dd>7</dd></div>
+        </dl>
+        <div class="manager-grid">
+          <div class="panel">
+            <header class="panel-head"><h2>Требуют внимания</h2><a href="#stages">Все сроки →</a></header>
+            <ul class="priority-list">
+              <li>
+                <div><a class="order-title" href="#card">Ремонт фасада учебного корпуса</a><small>ПР-0003 · Диспетчер 01</small></div>
+                <time class="danger" datetime="2026-12-01">1 дек.</time>
+              </li>
+              <li>
+                <div><a class="order-title" href="#card">Ремонт отопления</a><small>ПР-0013 · Диспетчер 02</small></div>
+                <time class="danger" datetime="2026-12-02">2 дек.</time>
+              </li>
+              <li>
+                <div><a class="order-title" href="#card">Замена остекления</a><small>ПР-0014 · Диспетчер 01</small></div>
+                <time class="danger" datetime="2026-12-03">3 дек.</time>
+              </li>
+            </ul>
+          </div>
+          <div class="panel">
+            <header class="panel-head"><h2>Загрузка диспетчеров</h2><span>18 заказов</span></header>
+            <ul class="workload">
+              <li><div><strong>Диспетчер 01</strong><span>8 заказов</span></div><progress value="8" max="18" aria-label="8 из 18 активных заказов"></progress></li>
+              <li><div><strong>Диспетчер 02</strong><span>6 заказов</span></div><progress value="6" max="18" aria-label="6 из 18 активных заказов"></progress></li>
+              <li><div><strong>Диспетчер 03</strong><span>4 заказа</span></div><progress value="4" max="18" aria-label="4 из 18 активных заказов"></progress></li>
             </ul>
           </div>
         </div>
       </section>
       <section id="login" class="screen login">
         <div class="panel login-frame">
-          <div class="login-visual">
-            <a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a>
-          </div>
+          <div class="login-visual"><a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a></div>
           <div class="login-box">
             <a class="brand" href="#orders"><img src="../../../public/mark.svg" alt="" />СтройЗаказ</a>
             <h1>Вход</h1>
             <label>Логин<input type="email" placeholder="name@example.ru" /></label>
             <label>Пароль<input type="password" /></label>
             <a class="button primary" href="#orders">Войти</a>
-            <div class="demo"><strong>Демонстрационный доступ</strong><p>Выберите роль, затем нажмите «Войти».</p><div><a class="button" href="#orders">Диспетчер</a><a class="button" href="#orders">Руководитель</a></div></div>
+            <div class="demo"><strong>Демонстрационный доступ</strong><p>Выберите роль, затем нажмите «Войти».</p><div><a class="button" href="#orders">Диспетчер</a><a class="button" href="#manager">Руководитель</a></div></div>
           </div>
         </div>
       </section>
     </main>
-    <nav class="bottom-nav" aria-label="Мобильная навигация">
-      <a href="#orders">Заказы</a><a href="#stages">Сроки</a><a href="#stages">Этапы</a><a href="#card">+ Заказ</a><a href="#login">Вход</a>
+    <nav class="bottom-nav" aria-label="Мобильные разделы">
+      <a data-nav="orders" href="#orders"><span class="nav-glyph glyph-list" aria-hidden="true"></span>Заказы</a>
+      <a data-nav="stages" href="#stages"><span class="nav-glyph glyph-clock" aria-hidden="true"></span>Сроки</a>
+      <a data-nav="card" href="#card"><span class="nav-glyph glyph-steps" aria-hidden="true"></span>Этапы</a>
+      <a data-nav="manager" href="#manager"><span class="nav-glyph glyph-stats" aria-hidden="true"></span>Сводка</a>
     </nav>
+    <script>
+      const toolbar = document.querySelector('.toolbar');
+      const filters = toolbar.querySelector('.filter-toggle');
+      const search = toolbar.querySelector('input');
+      const tabs = [...document.querySelectorAll('[data-quick]')];
+      const records = [...document.querySelectorAll('[data-order]')];
+      const resultCount = document.querySelector('#order-count');
+      const empty = document.querySelector('#no-orders');
+      const periods = [...document.querySelectorAll('[data-stage-period]')];
+      const periodLists = [...document.querySelectorAll('[data-stage-list]')];
+      const stageCount = document.querySelector('#stage-count');
+      function filterOrders() {
+        const scope = tabs.find(tab => tab.getAttribute('aria-pressed') === 'true').dataset.quick;
+        const query = search.value.toLowerCase().trim();
+        const status = toolbar.elements.status.value;
+        const assignee = toolbar.elements.assignee.value;
+        const filtered = Boolean(scope || query || status || assignee);
+        let matches = 0;
+        for (const record of records) {
+          const content = record.textContent.toLowerCase();
+          record.hidden = Boolean(
+            (scope && !record.dataset.order.split(' ').includes(scope)) ||
+            (query && !content.includes(query)) ||
+            (status && !record.textContent.includes(status)) ||
+            (assignee && !record.textContent.includes(assignee))
+          );
+          if (!record.hidden && record.tagName === 'TR') matches += 1;
+        }
+        resultCount.textContent = filtered ? matches : '28';
+        empty.hidden = matches > 0;
+        document.querySelector('.table-panel').classList.toggle('no-results', matches === 0);
+      }
+      toolbar.addEventListener('submit', event => {
+        event.preventDefault();
+        filters.open = false;
+        filterOrders();
+        filters.querySelector('summary').focus();
+      });
+      search.addEventListener('input', filterOrders);
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          for (const sibling of tabs) sibling.setAttribute('aria-pressed', String(sibling === tab));
+          filterOrders();
+        });
+      }
+      for (const period of periods) {
+        period.addEventListener('click', () => {
+          const value = period.dataset.stagePeriod;
+          for (const sibling of periods) sibling.setAttribute('aria-pressed', String(sibling === period));
+          for (const list of periodLists) list.hidden = list.dataset.stageList !== value;
+          stageCount.textContent = value === 'overdue' ? '3 этапа требуют внимания' : '2 этапа на ближайшие 7 дней';
+        });
+      }
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && filters.open) {
+          filters.open = false;
+          filters.querySelector('summary').focus();
+        }
+      });
+      function markNavigation() {
+        const screen = location.hash.slice(1) || 'orders';
+        for (const link of document.querySelectorAll('[data-nav]')) {
+          const selected = link.dataset.nav === screen || (screen === 'card' && link.closest('.desktop-nav') && link.dataset.nav === 'orders');
+          if (selected) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      window.addEventListener('hashchange', markNavigation);
+      markNavigation();
+      const historyPanel = document.querySelector('.history-panel');
+      const desktop = window.matchMedia('(min-width: 761px)');
+      function fitHistory() { historyPanel.open = desktop.matches; }
+      desktop.addEventListener('change', fitHistory);
+      fitHistory();
+    </script>
   </body>
 </html>

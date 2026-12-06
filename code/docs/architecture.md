@@ -7,6 +7,8 @@ rules.mjs: поля, даты, причина, пагинация, права и
 auth.mjs: случайные токены, scrypt с солью, SHA256 токена сессии.
 db/001.sql: схема v1; db/seed.mjs: только вымышленные данные.
 
+«Мои заказы» передаёт ID текущего диспетчера через существующий параметр `assignee`. `GET /api/stage-deadlines` отбирает незавершённые этапы по `stages.due_date` и использует существующие связи SQLite. Оба сотрудника видят эту выборку, права изменения проверяются отдельно при открытии и редактировании карточки.
+
 ## Модель
 users → sessions (1:N); users → orders (создатель и ответственный,1:N); clients → orders (1:N); orders → stages (1:N); orders → events (1:N); users → events (1:N).
 users: уникальный login COLLATE NOCASE, name,role CHECK,password_hash.

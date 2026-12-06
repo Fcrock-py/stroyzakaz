@@ -78,7 +78,7 @@ const assert = require('node:assert/strict'),
     await ready();
     assert.equal(await page.getByLabel('Поиск', { exact: true }).inputValue(), 'ОТДЕЛКА');
     const returnPath = new URL(page.url()).pathname + new URL(page.url()).search;
-    await page.locator('.icon-link').first().click();
+    await page.locator('.orders-table .order-title').first().click();
     await page.getByRole('heading', { name: 'Этапы работ', exact: true }).waitFor();
     await page.getByRole('link', { name: '← Вернуться к списку', exact: true }).click();
     await ready();
@@ -250,7 +250,7 @@ const assert = require('node:assert/strict'),
     await page.getByLabel('Поиск', { exact: true }).fill('Объект E2E после изменения');
     await page.getByRole('button', { name: 'Применить', exact: true }).click();
     await settled();
-    await page.locator('.icon-link').first().click();
+    await page.locator('.orders-table .order-title').first().click();
     await page.getByRole('button', { name: 'Восстановить', exact: true }).click();
     await why('Возврат завершённого заказа из архива');
     await confirm();

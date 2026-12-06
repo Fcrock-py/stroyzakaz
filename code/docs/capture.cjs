@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     p.on('pageerror', (e) => errors.push(e.message));
     const shot = async (page, name, label) => {
       await page.waitForFunction(() => !document.querySelector('#main').hasAttribute('aria-busy'));
-      if (name !== '08-mobile.png') await page.evaluate(() => scrollTo(0, 0));
+      await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({ path: join(out, name) });
       shots.push({ name, label, url: page.url(), viewport: page.viewportSize() });
     };
@@ -29,7 +29,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       await page.locator('.orders-table tbody tr').nth(9).waitFor();
     };
     await p.goto(base + '/login');
-    await p.getByRole('heading', { name: 'Войти в диспетчерскую', exact: true }).waitFor();
+    await p.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
     await shot(p, '01-login.png', 'Отдельный вход и выбор демонстрационной роли');
     await login(p, 'Диспетчер');
     await shot(p, '02-registry.png', 'Реестр диспетчера: фильтры, сроки и этапы');
@@ -77,13 +77,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       m = await mobile.newPage();
     m.on('pageerror', (e) => errors.push(e.message));
     await login(m, 'Диспетчер');
-    await m.evaluate(() =>
-      scrollTo(
-        0,
-        document.querySelector('.orders-table tbody tr').getBoundingClientRect().top + scrollY - 90,
+    assert.ok(
+      await m.evaluate(
+        () =>
+          document.querySelector('.orders-table .order-title').getBoundingClientRect().bottom <
+          document.querySelector('#mobile-nav').getBoundingClientRect().top,
       ),
     );
-    await shot(m, '08-mobile.png', 'Мобильные карточки заказов,390×844, прокрутка к реестру');
+    await shot(m, '08-mobile.png', 'Мобильный реестр, 390×844, первый заказ виден без прокрутки');
     await m.evaluate(() => scrollTo(0, document.body.scrollHeight));
     assert.ok(
       await m.evaluate(

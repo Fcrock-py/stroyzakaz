@@ -115,10 +115,11 @@ function date(s) {
   }).format(new Date(s + 'T12:00:00Z'));
 }
 const localDay = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-function title(kicker, text, description, action) {
+function title(text, description, action) {
   const head = h('div', '', 'page-head'),
     copy = h('div');
-  copy.append(h('p', kicker, 'eyebrow'), h('h1', text), h('p', description, 'lead'));
+  copy.append(h('h1', text));
+  if (description) copy.append(h('p', description, 'lead'));
   head.append(copy);
   if (action) head.append(action);
   main.append(head);
@@ -284,18 +285,15 @@ function badge(status, stage = false) {
 function kpis(data) {
   const strip = h('section', '', 'kpis');
   strip.setAttribute('aria-label', 'Показатели всего рабочего реестра');
-  const label = h('div', '', 'control-label');
-  label.append(h('strong', 'Контроль сроков'), h('small', 'По всему рабочему реестру'));
-  strip.append(label);
-  for (const [name, n] of [
+  for (const [name, value, overdue] of [
     ['Активных заказов', data.active],
-    ['Просрочено', data.overdue],
+    ['Просрочено', data.overdue, true],
     ['В ближайшие 7 дней', data.week],
     ['Завершено', data.completed],
   ]) {
-    const card = h('article');
-    card.append(h('strong', String(n)), h('p', name));
-    strip.append(card);
+    const metric = h('article', '', overdue && value ? 'overdue-metric' : '');
+    metric.append(h('strong', String(value)), h('p', name));
+    strip.append(metric);
   }
   return strip;
 }
@@ -348,14 +346,17 @@ function ordersTable(items) {
   const table = h('table', '', 'orders-table'),
     head = h('thead'),
     r = h('tr');
-  for (const t of ['Заказ / объект', 'Заказчик', 'Статус', 'Срок', 'Этапы', 'Ответственный', ''])
-    r.append(h('th', t));
+  for (const text of ['Заказ / объект', 'Заказчик', 'Статус', 'Срок', 'Этапы', 'Ответственный']) {
+    const heading = h('th', text);
+    heading.scope = 'col';
+    r.append(heading);
+  }
   head.append(r);
   const body = h('tbody');
   for (const o of items) {
-    const row = h('tr', '', o.overdue ? 'overdue-row' : ''),
-      cells = Array.from({ length: 7 }, () => h('td'));
-    ['Заказ', 'Заказчик', 'Статус', 'Срок', 'Этапы', 'Ответственный', 'Действие'].forEach(
+    const row = h('tr'),
+      cells = Array.from({ length: 6 }, () => h('td'));
+    ['Заказ', 'Заказчик', 'Статус', 'Срок', 'Этапы', 'Ответственный'].forEach(
       (t, i) => (cells[i].dataset.label = t),
     );
     const name = link(o.title, '/orders/' + o.id, 'order-title');
@@ -363,10 +364,8 @@ function ordersTable(items) {
     if (o.priority === 'high') cells[0].append(h('span', 'Высокий приоритет', 'priority'));
     cells[1].append(h('strong', o.client_name), h('span', o.client_code, 'sub'));
     cells[2].append(badge(o.status));
-    cells[3].append(
-      h('strong', date(o.due_date)),
-      h('span', o.overdue ? 'Просрочен' : 'До срока', 'sub ' + (o.overdue ? 'danger' : '')),
-    );
+    cells[3].append(h('strong', date(o.due_date)));
+    if (o.overdue) cells[3].append(h('span', 'Просрочен', 'sub danger'));
     const progress = h('progress');
     progress.max = o.stage_total;
     progress.value = o.stage_done;
@@ -376,9 +375,6 @@ function ordersTable(items) {
     );
     cells[4].append(h('span', o.stage_done + ' / ' + o.stage_total), progress);
     cells[5].append(h('span', o.assignee_name || 'Не назначен', o.assignee_name ? '' : 'muted'));
-    const open = link('↗', '/orders/' + o.id, 'icon-link');
-    open.setAttribute('aria-label', 'Открыть заказ ' + o.code);
-    cells[6].append(open);
     row.append(...cells);
     body.append(row);
   }
@@ -392,13 +388,8 @@ async function registry(seq, path) {
   write('list:' + path, state);
   history.replaceState({}, '', queryURL(path, state));
   title(
-    archive ? 'ИСТОРИЯ ОБЪЕКТОВ' : deadlines ? 'КОНТРОЛЬ КАЛЕНДАРЯ' : 'РАБОЧИЙ РЕЕСТР',
     archive ? 'Архив заказов' : deadlines ? 'Сроки под контролем' : 'Реестр заказов',
-    archive
-      ? 'История сохранена. Восстановление возвращает прежний статус.'
-      : deadlines
-        ? 'Отдельный список просроченных и ближайших работ.'
-        : 'Объекты, сроки и ответственные в одном списке.',
+    archive ? 'После восстановления заказ возвращается в реестр с прежним статусом.' : '',
     archive ? null : link('+ Новый заказ', '/orders/new', 'button primary'),
   );
   const data = await api(
@@ -411,13 +402,8 @@ async function registry(seq, path) {
     write('list:' + path, state);
   }
   main.append(kpis(data.kpi));
-  const panel = h('section', '', 'panel registry-panel'),
-    panelHead = h('div', '', 'panel-head');
-  panelHead.append(
-    h('h2', archive ? 'Завершённые и отменённые' : deadlines ? 'План по срокам' : 'Рабочий список'),
-    h('span', 'Найдено: ' + data.total, 'muted'),
-  );
-  panel.append(panelHead);
+  const panel = h('section', '', 'panel registry-panel');
+  panel.setAttribute('aria-label', 'Список заказов');
   const quick = h('nav', '', 'deadline-tabs');
   if (!archive) {
     quick.setAttribute('aria-label', 'Быстрый отбор заказов');
@@ -518,6 +504,7 @@ async function registry(seq, path) {
   });
   if (!archive) panel.append(quick);
   panel.append(f);
+  panel.append(h('p', 'Найдено: ' + data.total, 'registry-count'));
   if (data.items.length) panel.append(ordersTable(data.items));
   else
     panel.append(
@@ -546,7 +533,6 @@ async function stageDeadlines(seq) {
   const windowSize = params.get('due') === 'week' ? 'week' : 'overdue';
   const pagination = { due: windowSize, page: params.get('page') || '1', size: '10' };
   title(
-    'КОНТРОЛЬ СРОКОВ',
     'Сроки этапов',
     'Незавершённые работы по открытым заказам.',
     link('Сроки заказов', '/deadlines', 'button'),
@@ -621,9 +607,8 @@ async function editor(seq, id) {
     draft = read(draftKey, null),
     data = { ...base, ...draft };
   title(
-    'КАРТОЧКА ЗАКАЗА',
     id ? 'Изменить заказ' : 'Новый заказ',
-    'Обязательные поля отмечены звёздочкой. Все адреса в стенде — вымышленные.',
+    'Обязательные поля отмечены звёздочкой.',
   );
   main.append(link('← Назад к реестру', backURL(), 'back'));
   const f = h('form', '', 'panel editor');
@@ -809,7 +794,7 @@ async function detail(seq, id) {
   const o = await api('/orders/' + id);
   if (seq !== sequence) return;
   main.append(link('← Вернуться к списку', backURL(), 'back'));
-  title(o.code + (o.archived_at ? ' / АРХИВ' : ''), o.title, o.address);
+  title(o.title, [o.code, o.address, o.archived_at ? 'В архиве' : ''].filter(Boolean).join(' · '));
   const actions = h('div', '', 'order-actions');
   actions.append(badge(o.status));
   if (o.overdue) actions.append(h('span', 'Срок истёк', 'badge overdue'));
@@ -996,7 +981,6 @@ async function overview(seq) {
   ]);
   if (seq !== sequence) return;
   title(
-    'ОБЗОР РУКОВОДИТЕЛЯ',
     'Команда и контроль сроков',
     'Активные заказы включают новые, запланированные, выполняемые и приостановленные.',
   );
@@ -1049,7 +1033,6 @@ async function audit(seq) {
     data = await api('/events?' + new URLSearchParams(state));
   if (seq !== sequence) return;
   title(
-    'ЖУРНАЛ РУКОВОДИТЕЛЯ',
     'Изменения и решения',
     'События записываются сервером вместе с изменением карточки.',
   );
@@ -1114,7 +1097,6 @@ async function audit(seq) {
 }
 function guide() {
   title(
-    'ПРАВИЛА РАБОТЫ',
     'Один заказ — понятный маршрут',
     'Начинайте с назначения и плана, завершайте по выполненным этапам.',
   );
@@ -1165,12 +1147,7 @@ function login() {
   img.src = '/mark.svg';
   img.alt = '';
   brand.append(img, h('strong', 'СтройЗаказ'));
-  panel.append(
-    brand,
-    h('p', 'ДИСПЕТЧЕРСКАЯ СТРОИТЕЛЬНЫХ ЗАКАЗОВ', 'eyebrow'),
-    h('h1', 'Войти в диспетчерскую'),
-    h('p', 'Заказы, этапы и сроки — в одном реестре.', 'lead'),
-  );
+  panel.append(brand, h('h1', 'Вход'));
   const f = h('form');
   formError(f);
   const loginInput = addField(f, 'Логин', 'login', 'email', ''),
@@ -1315,11 +1292,6 @@ document.addEventListener('click', (e) => {
   go(a.pathname + a.search + a.hash);
 });
 addEventListener('popstate', render);
-$('#today').textContent = new Date().toLocaleDateString('ru-RU', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
 try {
   auth = await api('/session');
 } catch (e) {

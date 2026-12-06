@@ -28,6 +28,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       4,
     );
     assert.equal(await p.locator('#nav').isVisible(), true);
+    assert.equal(await p.locator('.orders-table th[scope="col"]').count(), 6);
     const results = join(__dirname, 'results');
     mkdirSync(results, { recursive: true });
     await p.screenshot({ path: join(results, 'tablet-834.png') });
@@ -42,8 +43,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       viewport: { width: 834, height: 1194 },
       checks: [
         'Horizontal navigation retained',
-        '4-column control strip + full-width caption',
+        'Four metrics in one strip',
         '3-column filter grid matches tablet mockup',
+        'Six registry columns with named headings',
         'No horizontal overflow',
         'Server deadline quick filter works',
       ],

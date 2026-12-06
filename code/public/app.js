@@ -364,7 +364,10 @@ function ordersTable(items) {
     if (o.priority === 'high') cells[0].append(h('span', 'Высокий приоритет', 'priority'));
     cells[1].append(h('strong', o.client_name), h('span', o.client_code, 'sub'));
     cells[2].append(badge(o.status));
-    cells[3].append(h('strong', date(o.due_date)));
+    const due = h('time', o.due_date.split('-').reverse().join('.'), 'order-due-date');
+    due.dateTime = o.due_date;
+    due.title = date(o.due_date);
+    cells[3].append(due);
     if (o.overdue) cells[3].append(h('span', 'Просрочен', 'sub danger'));
     const progress = h('progress');
     progress.max = o.stage_total;
@@ -1141,13 +1144,19 @@ function guide() {
 }
 function login() {
   document.title = 'Вход — СтройЗаказ';
-  const panel = h('section', '', 'login-panel'),
-    brand = h('div', '', 'login-brand'),
+  const shell = h('div', '', 'login-shell'),
+    artwork = h('div', '', 'login-artwork'),
+    panel = h('section', '', 'login-credentials'),
+    heading = h('h1', 'Вход'),
+    brand = h('div', '', 'login-brandmark'),
     img = h('img');
+  artwork.setAttribute('aria-hidden', 'true');
+  heading.id = 'login-title';
+  panel.setAttribute('aria-labelledby', heading.id);
   img.src = '/mark.svg';
   img.alt = '';
   brand.append(img, h('strong', 'СтройЗаказ'));
-  panel.append(brand, h('h1', 'Вход'));
+  panel.append(heading);
   const f = h('form');
   formError(f);
   const loginInput = addField(f, 'Логин', 'login', 'email', ''),
@@ -1188,13 +1197,18 @@ function login() {
       true,
     );
   });
-  const demos = h('div', '', 'demo-login');
-  demos.append(h('span', 'Демо-доступ: выберите роль, затем нажмите «Войти».'));
+  const demos = h('div', '', 'login-demo'),
+    demoRoles = h('div', '', 'login-demo-roles');
+  demos.append(
+    h('strong', 'Демонстрационный доступ'),
+    h('p', 'Выберите роль, затем нажмите «Войти».'),
+    demoRoles,
+  );
   for (const [role, login] of [
     ['Диспетчер', 'dispatcher@prorab.test'],
     ['Руководитель', 'manager@prorab.test'],
   ])
-    demos.append(
+    demoRoles.append(
       button(role, () => {
         loginInput.value = login;
         password.value = 'Prorab-demo-2026!';
@@ -1204,9 +1218,10 @@ function login() {
   panel.append(
     f,
     demos,
-    h('p', 'Все объекты, заказчики и сотрудники в стенде вымышлены.', 'login-note'),
+    h('p', 'Объекты, заказчики и сотрудники в демоданных вымышлены.', 'login-data-note'),
   );
-  main.append(panel);
+  shell.append(artwork, brand, panel);
+  main.append(shell);
   loginInput.focus();
 }
 async function render(focusId) {

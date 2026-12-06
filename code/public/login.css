@@ -1,0 +1,132 @@
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  width: min(100%, 900px);
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 14px 40px #182a391c;
+}
+
+.login-artwork {
+  grid-area: 1 / 1;
+  background:
+    linear-gradient(140deg, #16293869, #162938bc),
+    url('/site-login.webp') center / cover,
+    #233b4d;
+}
+
+.login-brandmark {
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 28px;
+  color: #fff;
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+
+.login-brandmark img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  outline: 1px solid #ffffff42;
+}
+
+.login-credentials {
+  grid-area: 1 / 2;
+  align-self: center;
+  padding: 30px clamp(22px, 3.25vw, 38px);
+}
+
+.login-credentials h1 {
+  margin-bottom: 20px;
+  font-size: 28px;
+}
+
+.login-credentials form {
+  display: grid;
+  gap: 12px;
+}
+
+.login-credentials .field-name {
+  font-size: 13px;
+}
+
+.login-credentials .field input {
+  min-height: 46px;
+  font-size: 16px;
+}
+
+.login-credentials .text-button {
+  justify-self: end;
+  min-height: 44px;
+  margin-top: -6px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+.login-credentials form > .primary {
+  min-height: 46px;
+}
+
+.login-demo {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.login-demo p {
+  margin: 3px 0 10px;
+  color: var(--muted);
+}
+
+.login-demo-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.login-demo-roles button {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.login-data-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .login-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 438px);
+    min-height: 0;
+  }
+
+  .login-artwork {
+    display: none;
+  }
+
+  .login-brandmark {
+    padding: 20px 20px 0;
+    color: var(--ink);
+  }
+
+  .login-credentials {
+    grid-area: 2 / 1;
+    padding: 18px 20px 22px;
+  }
+
+  .login-credentials h1 {
+    margin-bottom: 14px;
+    font-size: 25px;
+  }
+}

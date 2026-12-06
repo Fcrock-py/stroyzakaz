@@ -19,6 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     const shot = async (page, name, label) => {
       await page.waitForFunction(() => !document.querySelector('#main').hasAttribute('aria-busy'));
       await page.evaluate(() => scrollTo(0, 0));
+      await page.mouse.move(0, 0);
       await page.screenshot({ path: join(out, name) });
       shots.push({ name, label, url: page.url(), viewport: page.viewportSize() });
     };
@@ -30,6 +31,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     };
     await p.goto(base + '/login');
     await p.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
+    const cover = await p.request.head(base + '/site-login.webp');
+    assert.equal(cover.status(), 200);
+    assert.equal(cover.headers()['content-type'], 'image/webp');
     await shot(p, '01-login.png', 'Отдельный вход и выбор демонстрационной роли');
     await login(p, 'Диспетчер');
     await shot(p, '02-registry.png', 'Реестр диспетчера: фильтры, сроки и этапы');

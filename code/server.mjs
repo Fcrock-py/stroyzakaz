@@ -164,7 +164,11 @@ export function makeServer(file = process.env.PRORAB_DB || resolve(root, 'data/p
             p,
           ),
         name = page ? 'index.html' : p.slice(1);
-      if (!['index.html', 'app.js', 'styles.css', 'mark.svg'].includes(name))
+      if (
+        !['index.html', 'app.js', 'styles.css', 'login.css', 'mark.svg', 'site-login.webp'].includes(
+          name,
+        )
+      )
         fail(404, 'Файл не найден.');
       const path = resolve(root, 'public', name),
         st = statSync(path),
@@ -173,6 +177,7 @@ export function makeServer(file = process.env.PRORAB_DB || resolve(root, 'data/p
           '.js': 'text/javascript; charset=utf-8',
           '.css': 'text/css; charset=utf-8',
           '.svg': 'image/svg+xml',
+          '.webp': 'image/webp',
         };
       res.writeHead(200, {
         'Content-Type': types[extname(path)],

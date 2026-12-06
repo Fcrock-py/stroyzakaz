@@ -14,10 +14,11 @@ async function check() {
     page.on('pageerror', (error) => errors.push(error.message));
     const ready = () => page.locator('#main[aria-busy="true"]').waitFor({ state: 'hidden' });
 
-    await page.goto(base + '/login');
+    await page.goto(base + '/stage-deadlines?due=week');
     await page.getByRole('button', { name: 'Диспетчер', exact: true }).click();
     await page.getByRole('button', { name: 'Войти', exact: true }).click();
-    await page.getByRole('heading', { name: 'Реестр заказов', exact: true }).waitFor();
+    await page.waitForURL('**/stage-deadlines?due=week');
+    await page.getByRole('heading', { name: 'Сроки этапов', exact: true }).waitFor();
     await page.goto(base + '/orders?sort=updated');
     const own = page.getByRole('button', { name: 'Мои заказы', exact: true });
     await own.click();

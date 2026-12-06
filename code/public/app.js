@@ -1205,7 +1205,7 @@ function login() {
     const target = sessionStorage.getItem('prorab-return');
     sessionStorage.removeItem('prorab-return');
     go(
-      target && /^\/(?:orders|deadlines|overview|archive|audit|guide)(?:[/?]|$)/.test(target)
+      target && /^\/(?:orders|deadlines|stage-deadlines|overview|archive|audit|guide)(?:[/?]|$)/.test(target)
         ? target
         : '/orders',
       true,
@@ -1246,7 +1246,10 @@ async function render(focusId) {
   try {
     if (!auth.user) {
       if (path !== '/login') {
-        sessionStorage.setItem('prorab-return', path === '/' ? '/orders' : path + location.search);
+        sessionStorage.setItem(
+          'prorab-return',
+          path === '/' ? '/orders' : path + location.search + location.hash,
+        );
         history.replaceState({}, '', '/login');
       }
       loader.remove();

@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {orderInput,date,reason,canEdit,transitions,pagination} from '../rules.mjs';import {passwordHash,passwordMatches} from '../auth.mjs';
+const valid={title:'  Учебная отделка  ',address:'Учебный город, участок 1',client_id:1,start_date:'2026-11-30',due_date:'2026-12-10',priority:'normal'};
+test('order input trims valid data and validates required fields',()=>{assert.equal(orderInput(valid).title,'Учебная отделка');assert.throws(()=>orderInput({...valid,title:'x'}),e=>e.status===400&&!!e.fields.title);});
+test('calendar dates and ranges reject impossible days',()=>{assert.equal(date('2026-02-29'),false);assert.equal(date('2028-02-29'),true);assert.throws(()=>orderInput({...valid,due_date:'2026-11-01'}),e=>!!e.fields.due_date);});
+test('reason is mandatory, trimmed and bounded',()=>{assert.equal(reason('  Учебная причина  '),'Учебная причина');assert.throws(()=>reason('мало'));assert.throws(()=>reason('a'.repeat(601)));});
+test('ownership and lifecycle permissions differ by role',()=>{const o={status:'active',assignee_id:1,archived_at:null};assert.equal(canEdit({id:2,role:'dispatcher'},o),false);assert.deepEqual(transitions({id:1,role:'dispatcher'},o),['paused','completed']);assert.ok(transitions({id:3,role:'manager'},o).includes('cancelled'));assert.deepEqual(transitions({id:3,role:'manager'},{...o,status:'completed'}),['active']);});
+test('pagination limits and allowed sizes are enforced',()=>{assert.deepEqual(pagination({}),{page:1,size:10});for(const q of [{page:'0'},{page:'10001'},{size:'15'}])assert.throws(()=>pagination(q));});
+test('passwords use salted hashes and reject wrong input',()=>{const a=passwordHash('Test-only-2026'),b=passwordHash('Test-only-2026');assert.notEqual(a,b);assert.ok(passwordMatches('Test-only-2026',a));assert.equal(passwordMatches('incorrect',a),false);});
+

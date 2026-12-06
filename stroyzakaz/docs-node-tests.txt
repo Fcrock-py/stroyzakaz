@@ -1,0 +1,29 @@
+✔ health, direct routes and strict static file boundary (224.174ms)
+✔ authentication cookie, invalid login and unauthenticated protection (40.8723ms)
+✔ CSRF and foreign Origin are enforced before writes (4.7598ms)
+✔ server manager role protects overview, audit and archive (79.1191ms)
+✔ registry Unicode search, filters, stable order and clamped pagination (77.847ms)
+✔ invalid creation produces no order or event (15.7551ms)
+✔ create, edit, sequential stage execution and completion (138.8976ms)
+✔ ownership and assignment are enforced on server (46.4791ms)
+✔ optimistic version conflict does not append audit or overwrite fields (46.1042ms)
+✔ archive is soft deletion and restore keeps status and stages (62.9035ms)
+✔ stage add/delete and date boundaries enforce constraints (60.8917ms)
+✔ foreign keys, unique logins and state CHECK protect SQLite (0.5602ms)
+✔ logout revokes session and CSRF token (61.3336ms)
+✔ seven-day window includes today through day6, excludes day7 (47.078ms)
+✔ UTF8 split across HTTP chunks preserves Cyrillic input (16.0686ms)
+✔ order input trims valid data and validates required fields (1.3868ms)
+✔ calendar dates and ranges reject impossible days (0.1268ms)
+✔ reason is mandatory, trimmed and bounded (0.1224ms)
+✔ ownership and lifecycle permissions differ by role (0.5297ms)
+✔ pagination limits and allowed sizes are enforced (0.168ms)
+✔ passwords use salted hashes and reject wrong input (110.5487ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1107.1613

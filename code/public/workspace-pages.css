@@ -1,0 +1,338 @@
+.order-passport,
+.order-detail-layout,
+.stage-agenda,
+.manager-layout {
+  --page-rule: #dbe1d8;
+  --page-tint: #eaf1e9;
+  --page-accent: #224c3d;
+  --page-overdue: #85461d;
+  --page-overdue-bg: #f7ede3;
+  --page-shadow: 0 2px 6px #20302b0d;
+}
+
+.order-passport,
+.stage-agenda .agenda-toolbar,
+.stage-agenda .agenda-day {
+  border: 1px solid var(--page-rule);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--page-shadow);
+}
+.order-passport {
+  margin-bottom: 20px;
+}
+.passport-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px 22px;
+  padding: clamp(16px, 2.5vw, 26px);
+}
+.passport-identity {
+  min-width: 0;
+  flex: 1 1 340px;
+}
+.passport-identity h1,
+.passport-address {
+  overflow-wrap: anywhere;
+}
+.passport-labels,
+.passport-actions,
+.stage-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.passport-labels {
+  margin-bottom: 8px;
+}
+.passport-labels .code {
+  margin: 0;
+}
+.passport-address {
+  margin: 7px 0 0;
+  color: #53635b;
+}
+.passport-actions {
+  align-self: center;
+}
+.passport-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr 1fr;
+  margin: 0;
+  border-top: 1px solid var(--page-rule);
+  border-radius: 0 0 16px 16px;
+  background: #f8faf6;
+}
+.passport-grid > div {
+  min-width: 0;
+  padding: 14px clamp(14px, 2.4vw, 26px);
+  border-inline-end: 1px solid var(--page-rule);
+}
+.passport-grid > div:last-child {
+  border-inline-end: 0;
+}
+.passport-grid dt {
+  margin-bottom: 4px;
+  color: #53635b;
+  font-size: 12px;
+}
+.passport-grid dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.passport-grid dd small {
+  display: block;
+  color: #53635b;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.detail-grid.order-detail-layout,
+.manager-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.order-detail-layout .panel,
+.manager-layout .panel {
+  margin: 0;
+  border-color: var(--page-rule);
+  border-radius: 16px;
+  box-shadow: var(--page-shadow);
+}
+.order-detail-layout .panel-head,
+.manager-layout .panel-head {
+  padding: 14px 18px;
+  border-color: var(--page-rule);
+}
+.order-detail-layout .stage-title progress {
+  min-width: 110px;
+}
+.order-detail-layout .stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  padding: 16px 18px;
+  border-color: var(--page-rule);
+}
+.order-detail-layout .stage:where(.doing) {
+  background: var(--page-tint);
+  box-shadow: inset 3px 0 var(--page-accent);
+}
+.order-detail-layout .stage-number {
+  width: 30px;
+  height: 30px;
+}
+.order-detail-layout .stage-copy h3 {
+  margin: 2px 0 6px;
+}
+.order-detail-layout .stage-actions {
+  margin-left: 0;
+}
+.stage-meta time {
+  color: #53635b;
+  font-size: 12px;
+}
+.history-panel summary {
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+}
+.history-panel summary::-webkit-details-marker {
+  display: none;
+}
+.history-panel summary::after {
+  width: 9px;
+  height: 9px;
+  margin-inline: 5px;
+  border: solid var(--page-accent);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(45deg);
+}
+.history-panel[open] summary::after {
+  transform: rotate(225deg);
+}
+.history-panel summary:focus-visible {
+  outline-offset: -4px;
+}
+.history-panel:not([open]) summary {
+  border-bottom: 0;
+}
+.history-body > button {
+  margin: 0 18px 16px;
+}
+
+.stage-agenda {
+  display: grid;
+  gap: 12px;
+}
+.stage-agenda .agenda-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+}
+.agenda-periods {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.agenda-period {
+  border-color: transparent;
+  border-radius: 9px;
+}
+.agenda-period[aria-pressed='true'] {
+  border-color: #b7c8b7;
+  color: var(--page-accent);
+  background: var(--page-tint);
+}
+.agenda-count {
+  color: #53635b;
+  font-size: 13px;
+}
+.stage-agenda .agenda-day-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 10px 16px;
+  border-radius: 16px 16px 0 0;
+  background: #f7f9f4;
+}
+.stage-agenda .agenda-day-heading h2 {
+  font-size: 16px;
+}
+.agenda-overdue {
+  padding: 3px 8px;
+  border-radius: 7px;
+  color: var(--page-overdue);
+  background: var(--page-overdue-bg);
+  font-size: 12px;
+  font-weight: 650;
+}
+.stage-agenda .stage-due-list li {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 12px;
+  padding: 8px 16px;
+  border-color: var(--page-rule);
+}
+.stage-agenda .stage-due-list .sub {
+  margin: 0 0 2px;
+  font-size: 12px;
+}
+.stage-agenda .stage-due-list .order-title {
+  display: block;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.stage-agenda .pagination {
+  padding-block: 4px;
+  border-top: 0;
+}
+
+.manager-context {
+  display: grid;
+  gap: 14px;
+}
+.manager-priorities,
+.manager-load,
+.manager-statuses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.manager-priorities li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(115px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+.manager-priorities li + li,
+.manager-load li + li,
+.manager-statuses li + li {
+  border-top: 1px solid var(--page-rule);
+}
+.priority-order {
+  overflow-wrap: anywhere;
+}
+.priority-order .order-title {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--page-accent);
+}
+.priority-status {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.priority-due {
+  color: var(--page-overdue);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.manager-load li,
+.manager-statuses li {
+  padding: 11px 16px;
+}
+.load-profile,
+.manager-statuses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.manager-load progress {
+  margin-top: 7px;
+}
+.manager-load p {
+  margin: 5px 0 0;
+}
+
+@media (max-width: 899px) {
+  .detail-grid.order-detail-layout,
+  .manager-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .passport-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .passport-grid > div:nth-child(n + 3) {
+    border-top: 1px solid var(--page-rule);
+  }
+  .passport-grid > div:nth-child(even) {
+    border-inline-end: 0;
+  }
+  .order-detail-layout .stage {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .order-detail-layout .stage-actions {
+    grid-column: 2;
+  }
+  .stage-agenda .stage-due-list li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  }
+  .stage-agenda .stage-due-work {
+    grid-column: 1 / -1;
+  }
+  .stage-agenda .stage-assignee {
+    grid-column: 2;
+    text-align: right;
+  }
+}

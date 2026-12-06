@@ -165,9 +165,15 @@ export function makeServer(file = process.env.PRORAB_DB || resolve(root, 'data/p
           ),
         name = page ? 'index.html' : p.slice(1);
       if (
-        !['index.html', 'app.js', 'styles.css', 'login.css', 'mark.svg', 'site-login.webp'].includes(
-          name,
-        )
+        ![
+          'index.html',
+          'app.js',
+          'styles.css',
+          'workspace-pages.css',
+          'login.css',
+          'mark.svg',
+          'site-login.webp',
+        ].includes(name)
       )
         fail(404, 'Файл не найден.');
       const path = resolve(root, 'public', name),

@@ -23,11 +23,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       await page.screenshot({ path: join(out, name) });
       shots.push({ name, label, url: page.url(), viewport: page.viewportSize() });
     };
-    const login = async (page, role) => {
+    const login = async (page, role, firstOrder) => {
       await page.goto(base + '/login');
       await page.getByRole('button', { name: role, exact: true }).click();
       await page.getByRole('button', { name: 'Войти', exact: true }).click();
-      await page.locator('.orders-table tbody tr').nth(9).waitFor();
+      await page.locator(firstOrder).first().waitFor();
     };
     await p.goto(base + '/login');
     await p.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
@@ -35,10 +35,10 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     assert.equal(cover.status(), 200);
     assert.equal(cover.headers()['content-type'], 'image/webp');
     await shot(p, '01-login.png', 'Отдельный вход и выбор демонстрационной роли');
-    await login(p, 'Диспетчер');
+    await login(p, 'Диспетчер', '.orders-table tbody tr');
     await shot(p, '02-registry.png', 'Реестр диспетчера: фильтры, сроки и этапы');
     await p.getByRole('button', { name: 'Выйти', exact: true }).click();
-    await login(p, 'Руководитель');
+    await login(p, 'Руководитель', '.orders-table tbody tr');
     await p.goto(base + '/orders/3');
     await p.getByRole('heading', { name: 'Этапы работ', exact: true }).waitFor();
     await shot(p, '03-card.png', 'Карточка активного заказа и история');
@@ -80,20 +80,25 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       }),
       m = await mobile.newPage();
     m.on('pageerror', (e) => errors.push(e.message));
-    await login(m, 'Диспетчер');
-    assert.ok(
-      await m.evaluate(
-        () =>
-          document.querySelector('.orders-table .order-title').getBoundingClientRect().bottom <
-          document.querySelector('#mobile-nav').getBoundingClientRect().top,
-      ),
-    );
-    await shot(m, '08-mobile.png', 'Мобильный реестр, 390×844, первый заказ виден без прокрутки');
+    await login(m, 'Диспетчер', '.order-cards .order-card');
+    await m.evaluate(() => scrollTo(0, 0));
+    const mobileBounds = await m.evaluate(() => {
+      const [first, second] = document.querySelectorAll('.order-cards .order-card');
+      return {
+        firstBottom: first.getBoundingClientRect().bottom,
+        secondTop: second.getBoundingClientRect().top,
+        navTop: document.querySelector('#mobile-nav').getBoundingClientRect().top,
+      };
+    });
+    assert.ok(mobileBounds.firstBottom <= mobileBounds.navTop, JSON.stringify(mobileBounds));
+    assert.ok(mobileBounds.secondTop < mobileBounds.navTop, JSON.stringify(mobileBounds));
+    assert.equal(await m.getByRole('link', { name: /Новый заказ/ }).count(), 1);
+    await shot(m, '08-mobile.png', 'Мобильный реестр 390×844, отдельные карточки заказов');
     await m.evaluate(() => scrollTo(0, document.body.scrollHeight));
     assert.ok(
       await m.evaluate(
         () =>
-          document.querySelector('.orders-table tr:last-child').getBoundingClientRect().bottom <=
+          document.querySelector('.order-cards .order-card:last-child').getBoundingClientRect().bottom <=
           document.querySelector('#mobile-nav').getBoundingClientRect().top,
       ),
     );

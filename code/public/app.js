@@ -158,7 +158,6 @@ function shell() {
     ['/orders', 'Заказы'],
     ['/deadlines', 'Сроки'],
     ['/stage-deadlines', 'Этапы'],
-    ['/orders/new', '+ Заказ'],
     [
       user.role === 'manager' ? '/overview' : '/guide',
       user.role === 'manager' ? 'Сводка' : 'Правила',
@@ -167,7 +166,7 @@ function shell() {
     const a = link(text, url);
     if (
       location.pathname === url ||
-      (url === '/orders' && /^\/orders\/\d+(?:\/edit)?\/?$/.test(location.pathname))
+      (url === '/orders' && /^\/orders\/(?:new|\d+(?:\/edit)?)\/?$/.test(location.pathname))
     )
       a.setAttribute('aria-current', 'page');
     $('#mobile-nav').append(a);
@@ -384,6 +383,55 @@ function ordersTable(items) {
   table.append(head, body);
   return table;
 }
+function orderCards(items) {
+  const list = h('ul', '', 'order-cards');
+  for (const order of items) {
+    const item = h('li', '', 'order-card' + (order.overdue ? ' order-card-overdue' : ''));
+    const top = h('div', '', 'order-card-top');
+    const id = h('span', order.code, 'order-card-code');
+    top.append(id, badge(order.status));
+
+    const name = link(order.title, '/orders/' + order.id, 'order-title');
+    const address = h('p', order.address, 'order-card-address');
+    const facts = h('div', '', 'order-card-facts');
+    const due = h('div', '', 'order-card-due');
+    const dateLabel = order.overdue ? 'Просрочен' : 'Срок';
+    const deadline = h('time', order.due_date.split('-').reverse().join('.'));
+    deadline.dateTime = order.due_date;
+    due.append(h('span', dateLabel), deadline);
+    const stages = h('div', '', 'order-card-stages');
+    const count = h('strong', order.stage_done + ' / ' + order.stage_total);
+    const meter = h('progress');
+    meter.max = order.stage_total;
+    meter.value = order.stage_done;
+    meter.setAttribute('aria-label', 'Этапы: ' + count.textContent);
+    stages.append(h('span', 'Этапы'), count, meter);
+    facts.append(due, stages);
+
+    const people = h('p', '', 'order-card-people');
+    people.append(h('span', order.client_name), h('span', order.assignee_name || 'Не назначен'));
+    item.append(top, name, address, facts, people);
+    if (order.priority === 'high') id.append(h('small', 'Высокий приоритет', 'order-card-priority'));
+    list.append(item);
+  }
+  return list;
+}
+
+function registryMetrics(data) {
+  const strip = h('dl', '', 'registry-metrics');
+  strip.setAttribute('aria-label', 'Показатели рабочего реестра');
+  for (const [label, value, overdue] of [
+    ['Активные', data.active, false],
+    ['Просрочено', data.overdue, true],
+    ['На 7 дней', data.week, false],
+  ]) {
+    const metric = h('div', '', overdue && value ? 'registry-metric-overdue' : '');
+    metric.append(h('dt', label), h('dd', String(value)));
+    strip.append(metric);
+  }
+  return strip;
+}
+
 async function registry(seq, path) {
   const archive = path === '/archive',
     deadlines = path === '/deadlines',
@@ -404,25 +452,28 @@ async function registry(seq, path) {
     history.replaceState({}, '', queryURL(path, state));
     write('list:' + path, state);
   }
-  main.append(kpis(data.kpi));
-  const panel = h('section', '', 'panel registry-panel');
-  panel.setAttribute('aria-label', 'Список заказов');
-  const quick = h('nav', '', 'deadline-tabs');
+  if (!archive) main.append(registryMetrics(data.kpi));
+  const panel = h('section', '', 'registry-results');
+  panel.setAttribute('aria-labelledby', 'registry-results-heading');
+  const toolbar = h('section', '', 'registry-toolbar');
+  toolbar.setAttribute('aria-label', 'Поиск и фильтры заказов');
+  const quick = h('nav', '', 'registry-quick');
+  const changeFilters = (changes, focusId) => {
+    const next = { ...state, ...changes, page: '1' };
+    write('list:' + path, next);
+    go(queryURL(path, next), false, focusId);
+  };
   if (!archive) {
     quick.setAttribute('aria-label', 'Быстрый отбор заказов');
-    const changeFilters = (changes, focusId) => {
-      const next = { ...state, ...changes, page: '1' };
-      write('list:' + path, next);
-      go(queryURL(path, next), false, focusId);
-    };
-    for (const [value, label] of [
-      ['', 'Все сроки'],
-      ['overdue', 'Просроченные'],
-      ['week', 'Ближайшие 7 дней'],
+    for (const [value, label, name] of [
+      ['', 'Все', 'Все сроки'],
+      ['overdue', 'Просроченные', 'Просроченные'],
+      ['week', '7 дней', 'Ближайшие 7 дней'],
     ]) {
       const id = 'deadline-filter-' + (value || 'all');
-      const tab = button(label, () => changeFilters({ due: value }, id), 'deadline-tab');
+      const tab = button(label, () => changeFilters({ due: value }, id), 'registry-filter-chip');
       tab.id = id;
+      tab.setAttribute('aria-label', name);
       tab.setAttribute('aria-pressed', String(state.due === value));
       quick.append(tab);
     }
@@ -430,20 +481,32 @@ async function registry(seq, path) {
       const assignee = String(auth.user.id);
       const active = String(state.assignee) === assignee;
       const mine = button(
-        'Мои заказы',
+        'Мои',
         () => changeFilters({ assignee: active ? '' : assignee }, 'mine-filter'),
-        'deadline-tab',
+        'registry-filter-chip',
       );
       mine.id = 'mine-filter';
+      mine.setAttribute('aria-label', 'Мои заказы');
       mine.setAttribute('aria-pressed', String(active));
       quick.append(mine);
     }
-    if (deadlines) quick.append(link('Сроки этапов →', '/stage-deadlines', 'button'));
   }
-  const f = h('form', '', 'filters');
-  const q = addField(f, 'Поиск', 'q', 'search', state.q);
-  q.placeholder = 'Номер, объект, адрес или заказчик';
+  const search = h('form', '', 'registry-search');
+  const q = addField(search, 'Поиск', 'q', 'search', state.q);
+  q.placeholder = 'Номер, объект, адрес…';
   q.maxLength = 100;
+  const find = h('button', 'Найти', 'registry-find');
+  find.type = 'submit';
+  search.append(find);
+  search.addEventListener('submit', (e) => {
+    e.preventDefault();
+    changeFilters({ q: q.value.trim() }, 'q');
+  });
+
+  const sheet = h('dialog', '', 'registry-dialog');
+  sheet.id = 'registry-filter-dialog';
+  sheet.setAttribute('aria-labelledby', 'registry-filter-title');
+  const f = h('form', '', 'registry-filter-form');
   addField(f, 'Статус', 'status', 'select', state.status, [
     ['', 'Все статусы'],
     ...Object.entries(STATES),
@@ -472,43 +535,61 @@ async function registry(seq, path) {
     [10, '10 заказов'],
     [20, '20 заказов'],
   ]);
-  const actions = h('div', '', 'filter-actions'),
+  const options = h('div', '', 'filter-fields');
+  options.append(...f.children);
+  const actions = h('div', '', 'registry-filter-actions'),
     apply = h('button', 'Применить', 'primary');
   apply.type = 'submit';
   actions.append(
-    apply,
     button('Сбросить', () => {
+      sheet.close();
       write('list:' + path, {});
-      go(path);
+      go(path, false, 'registry-filters');
     }),
+    apply,
   );
-  const searchLine = h('div', '', 'search-line');
-  searchLine.append(q.closest('label'), actions);
-  const advanced = h('details', '', 'advanced-filters'),
-    summary = h('summary'),
-    advancedGrid = h('div', '', 'filter-fields');
-  const active = ['status', 'priority', 'assignee', 'due'].filter((k) => state[k]).length;
-  summary.textContent = 'Параметры списка' + (active ? ' · условий: ' + active : '');
-  for (const field of [...f.children]) advancedGrid.append(field);
-  advanced.append(summary, advancedGrid);
-  f.append(searchLine, advanced);
-  const media = matchMedia('(max-width:760px)'),
-    adapt = () => {
-      advanced.open = !media.matches || active > 0;
-    };
-  adapt();
-  media.addEventListener('change', adapt);
-  filterLayoutCleanup = () => media.removeEventListener('change', adapt);
+  const heading = h('h2', 'Фильтры');
+  heading.id = 'registry-filter-title';
+  const sheetHead = h('div', '', 'registry-filter-heading');
+  sheetHead.append(heading, button('Закрыть', () => sheet.close(), 'text-button'));
+  f.append(sheetHead, options, actions);
+  sheet.append(f);
+
+  const open = button('Фильтры', () => {
+    for (const select of options.querySelectorAll('select')) select.value = state[select.name];
+    sheet.showModal();
+  }, 'registry-open-filters');
+  open.id = 'registry-filters';
+  open.setAttribute('aria-haspopup', 'dialog');
+  open.setAttribute('aria-controls', sheet.id);
+  open.setAttribute('aria-label', 'Фильтры');
+  sheet.addEventListener('close', () => {
+    if (open.isConnected) open.focus({ preventScroll: true });
+  });
+  const active = ['status', 'priority', 'assignee', 'due'].filter((key) => state[key]).length;
+  if (active) {
+    const indicator = h('span', String(active), 'registry-filter-count');
+    indicator.setAttribute('aria-hidden', 'true');
+    open.append(indicator);
+    open.title = 'Активных условий: ' + active;
+  }
   f.addEventListener('submit', (e) => {
     e.preventDefault();
-    const next = { ...values(f), page: '1' };
-    write('list:' + path, next);
-    go(queryURL(path, next));
+    sheet.close();
+    changeFilters(values(f), 'registry-filters');
   });
-  if (!archive) panel.append(quick);
-  panel.append(f);
-  panel.append(h('p', 'Найдено: ' + data.total, 'registry-count'));
-  if (data.items.length) panel.append(ordersTable(data.items));
+  const searchRow = h('div', '', 'registry-search-row');
+  searchRow.append(search, open);
+  toolbar.append(searchRow);
+  if (!archive) toolbar.append(quick);
+  toolbar.append(sheet);
+  const resultHead = h('header', '', 'registry-results-head');
+  const resultTitle = h('h2', archive ? 'В архиве' : 'Заказы');
+  resultTitle.id = 'registry-results-heading';
+  resultHead.append(resultTitle, h('span', String(data.total), 'registry-result-total'));
+  if (deadlines) resultHead.append(link('Сроки этапов →', '/stage-deadlines', 'registry-stage-link'));
+  panel.append(resultHead);
+  if (data.items.length) panel.append(ordersTable(data.items), orderCards(data.items));
   else
     panel.append(
       empty(
@@ -527,7 +608,7 @@ async function registry(seq, path) {
       go(queryURL(path, next));
     }),
   );
-  main.append(panel);
+  main.append(toolbar, panel);
 }
 
 async function stageDeadlines(seq) {
@@ -546,49 +627,58 @@ async function stageDeadlines(seq) {
     history.replaceState({}, '', queryURL(path, { due: windowSize, page: data.page }));
   }
 
-  const panel = h('section', '', 'panel');
-  const header = h('div', '', 'panel-head');
-  header.append(
-    h('h2', windowSize === 'week' ? 'На ближайшие семь дней' : 'Нужны действия'),
-    h('span', 'Найдено: ' + data.total, 'muted'),
-  );
-  const quick = h('nav', '', 'deadline-tabs');
+  const agenda = h('section', '', 'stage-agenda');
+  const toolbar = h('div', '', 'agenda-toolbar');
+  const quick = h('nav', '', 'agenda-periods');
   quick.setAttribute('aria-label', 'Быстрый отбор этапов');
   for (const [due, label] of [
     ['overdue', 'Просроченные'],
     ['week', 'Ближайшие 7 дней'],
   ]) {
     const id = 'stage-filter-' + due;
-    const choice = button(label, () => go(queryURL(path, { due }), false, id), 'deadline-tab');
+    const choice = button(label, () => go(queryURL(path, { due }), false, id), 'agenda-period');
     choice.id = id;
     choice.setAttribute('aria-pressed', String(windowSize === due));
     quick.append(choice);
   }
-  panel.append(header, quick);
+  toolbar.append(quick, h('span', 'Всего: ' + data.total, 'agenda-count'));
+  agenda.append(toolbar);
 
-  const list = h('ul', '', 'stage-due-list');
+  const dates = new Map();
   for (const stage of data.items) {
-    const row = h('li');
-    const work = h('div', '', 'stage-due-work');
-    work.append(
-      h('span', stage.order_code, 'code'),
-      link(stage.title, `/orders/${stage.order_id}#stage-${stage.id}`, 'order-title'),
-      h('span', stage.order_title, 'sub'),
-    );
-    const due = h('time', date(stage.due_date), stage.overdue ? 'danger' : '');
-    due.dateTime = stage.due_date;
-    row.append(
-      work,
-      badge(stage.status, true),
-      due,
-      h('span', stage.assignee_name || 'Не назначен', 'stage-assignee'),
-    );
-    list.append(row);
+    if (!dates.has(stage.due_date)) dates.set(stage.due_date, []);
+    dates.get(stage.due_date).push(stage);
   }
-  if (list.childElementCount) panel.append(list);
-  else panel.append(empty('Нет этапов в этом списке', 'Выберите другой период.'));
-  panel.append(pageControls(data, (page) => go(queryURL(path, { due: windowSize, page }))));
-  main.append(panel);
+  for (const [day, stages] of dates) {
+    const group = h('section', '', 'agenda-day'),
+      head = h('div', '', 'agenda-day-heading'),
+      heading = h('h2'),
+      due = h('time', date(day)),
+      list = h('ul', '', 'stage-due-list');
+    due.dateTime = day;
+    heading.id = 'agenda-day-' + day;
+    heading.append(due);
+    group.setAttribute('aria-labelledby', heading.id);
+    head.append(heading);
+    if (windowSize === 'overdue') head.append(h('span', 'Просрочено', 'agenda-overdue'));
+    for (const stage of stages) {
+      const row = h('li'),
+        work = h('div', '', 'stage-due-work'),
+        task = link(stage.title, `/orders/${stage.order_id}#stage-${stage.id}`, 'order-title');
+      work.append(task, h('span', stage.order_code + ' · ' + stage.order_title, 'sub'));
+      row.append(
+        work,
+        badge(stage.status, true),
+        h('span', stage.assignee_name || 'Не назначен', 'stage-assignee'),
+      );
+      list.append(row);
+    }
+    group.append(head, list);
+    agenda.append(group);
+  }
+  if (!dates.size) agenda.append(empty('Нет этапов в этом списке', 'Выберите другой период.'));
+  agenda.append(pageControls(data, (page) => go(queryURL(path, { due: windowSize, page }))));
+  main.append(agenda);
 }
 const backURL = () => read('return-list', '/orders');
 async function editor(seq, id) {
@@ -797,10 +887,19 @@ async function detail(seq, id) {
   const o = await api('/orders/' + id);
   if (seq !== sequence) return;
   main.append(link('← Вернуться к списку', backURL(), 'back'));
-  title(o.title, [o.code, o.address, o.archived_at ? 'В архиве' : ''].filter(Boolean).join(' · '));
-  const actions = h('div', '', 'order-actions');
-  actions.append(badge(o.status));
-  if (o.overdue) actions.append(h('span', 'Срок истёк', 'badge overdue'));
+  document.title = o.title + ' — СтройЗаказ';
+  const passport = h('section', '', 'order-passport'),
+    intro = h('div', '', 'passport-intro'),
+    identity = h('div', '', 'passport-identity'),
+    labels = h('div', '', 'passport-labels'),
+    heading = h('h1', o.title),
+    actions = h('div', '', 'passport-actions');
+  heading.id = 'order-heading';
+  passport.setAttribute('aria-labelledby', heading.id);
+  labels.append(h('span', o.code, 'code'), badge(o.status));
+  if (o.overdue) labels.append(h('span', 'Срок истёк', 'badge overdue'));
+  if (o.archived_at) labels.append(h('span', 'В архиве', 'badge'));
+  identity.append(labels, heading, h('p', o.address, 'passport-address'));
   if (o.permissions.edit)
     actions.append(link('Изменить заказ', '/orders/' + id + '/edit', 'button'));
   if (o.permissions.status.length)
@@ -849,27 +948,44 @@ async function detail(seq, id) {
           ),
         ),
       );
-  main.append(actions);
-  const info = h('div', '', 'facts');
-  for (const [name, value] of [
-    ['Заказчик', o.client_name + ' · ' + o.client_code],
-    ['Начало', date(o.start_date)],
-    ['Срок сдачи', date(o.due_date)],
+  intro.append(identity);
+  if (actions.childElementCount) intro.append(actions);
+  const info = h('dl', '', 'passport-grid');
+  for (const [name, value, isDate] of [
+    ['Заказчик', o.client_name],
     ['Ответственный', o.assignee_name || 'Пока не назначен'],
+    ['Начало', o.start_date, true],
+    ['Срок сдачи', o.due_date, true],
   ]) {
-    const block = h('div');
-    block.append(h('span', name), h('strong', value));
+    const block = h('div'),
+      fact = h('dd');
+    if (isDate) {
+      const time = h('time', date(value));
+      time.dateTime = value;
+      fact.append(time);
+    } else {
+      fact.textContent = value;
+    }
+    if (name === 'Заказчик') fact.append(h('small', o.client_code));
+    block.append(h('dt', name), fact);
     info.append(block);
   }
-  main.append(info);
-  const layout = h('div', '', 'detail-grid'),
+  passport.append(intro, info);
+  main.append(passport);
+  const layout = h('div', '', 'detail-grid order-detail-layout'),
     work = h('section', '', 'panel stages-panel'),
-    head = h('div', '', 'panel-head');
-  head.append(h('div', '', 'stage-title'));
-  head.firstChild.append(
+    head = h('div', '', 'panel-head'),
+    progress = h('progress'),
+    workTitle = h('div', '', 'stage-title');
+  progress.max = Math.max(1, o.stage_total);
+  progress.value = o.stage_done;
+  progress.setAttribute('aria-label', 'Выполненные этапы');
+  workTitle.append(
     h('h2', 'Этапы работ'),
-    h('p', o.stage_done + ' из ' + o.stage_total + ' выполнено', 'muted'),
+    h('p', 'Выполнено ' + o.stage_done + ' из ' + o.stage_total, 'muted'),
+    progress,
   );
+  head.append(workTitle);
   if (o.permissions.edit)
     head.append(
       button('+ Этап', () =>
@@ -889,13 +1005,12 @@ async function detail(seq, id) {
     const card = h('article', '', 'stage ' + st.status);
     card.id = 'stage-' + st.id;
     card.tabIndex = -1;
-    const copy = h('div', '', 'stage-copy');
-    copy.append(
-      h('small', 'ЭТАП ' + String(index + 1).padStart(2, '0')),
-      h('h3', st.title),
-      h('p', 'План: ' + date(st.due_date)),
-      badge(st.status, true),
-    );
+    const copy = h('div', '', 'stage-copy'),
+      meta = h('div', '', 'stage-meta'),
+      due = h('time', 'Срок ' + date(st.due_date));
+    due.dateTime = st.due_date;
+    meta.append(badge(st.status, true), due);
+    copy.append(h('h3', st.title), meta);
     card.append(h('span', st.status === 'done' ? '✓' : String(index + 1), 'stage-number'), copy);
     if (o.permissions.edit) {
       const controls = h('div', '', 'stage-actions'),
@@ -956,11 +1071,18 @@ async function detail(seq, id) {
     work.append(card);
   }
   if (!o.permissions.edit) work.append(h('p', 'Карточка доступна только для чтения.', 'read-only'));
-  const history = h('aside', '', 'panel history-panel'),
-    hh = h('div', '', 'panel-head');
+  const history = h('details', '', 'panel history-panel'),
+    hh = h('summary', '', 'panel-head'),
+    historyBody = h('div', '', 'history-body'),
+    wide = matchMedia('(min-width: 900px)'),
+    layoutHistory = () => (history.open = wide.matches);
+  layoutHistory();
+  wide.addEventListener('change', layoutHistory);
+  filterLayoutCleanup = () => wide.removeEventListener('change', layoutHistory);
   hh.append(h('h2', 'История заказа'));
+  historyBody.append(eventList(o.events));
   if (o.permissions.edit)
-    hh.append(
+    historyBody.append(
       button('+ Запись', () =>
         modal(
           'Добавить запись',
@@ -973,7 +1095,7 @@ async function detail(seq, id) {
         ),
       ),
     );
-  history.append(hh, eventList(o.events));
+  history.append(hh, historyBody);
   layout.append(work, history);
   main.append(layout);
 }
@@ -983,52 +1105,71 @@ async function overview(seq) {
     api('/orders?due=overdue&sort=due&size=10&page=1'),
   ]);
   if (seq !== sequence) return;
-  title(
-    'Команда и контроль сроков',
-    'Активные заказы включают новые, запланированные, выполняемые и приостановленные.',
-  );
+  title('Команда и контроль сроков');
   main.append(kpis(data.kpi));
-  const grid = h('div', '', 'overview-grid'),
+  const grid = h('div', '', 'manager-layout'),
+    risk = h('section', '', 'panel priority-panel'),
+    riskHead = h('div', '', 'panel-head'),
+    riskList = h('ul', '', 'manager-priorities');
+  riskHead.append(
+    h('h2', 'Требуют внимания'),
+    link('Все просрочки →', '/deadlines', 'button'),
+  );
+  risk.append(riskHead);
+  for (const order of risks.items) {
+    const row = h('li'),
+      identity = h('div', '', 'priority-order'),
+      due = h('time', date(order.due_date), 'priority-due');
+    due.dateTime = order.due_date;
+    identity.append(
+      h('span', order.code, 'code'),
+      link(order.title, '/orders/' + order.id, 'order-title'),
+      h('span', order.assignee_name || 'Не назначен', 'sub'),
+    );
+    const status = h('div', '', 'priority-status');
+    status.append(due, badge(order.status));
+    row.append(identity, status);
+    riskList.append(row);
+  }
+  risk.append(
+    risks.items.length
+      ? riskList
+      : empty('Просроченных заказов нет', 'Проверьте ближайшие сроки в календаре.'),
+  );
+  const context = h('div', '', 'manager-context'),
     load = h('section', '', 'panel'),
-    sh = h('div', '', 'panel-head');
-  sh.append(
+    loadHead = h('div', '', 'panel-head'),
+    loadList = h('ul', '', 'manager-load');
+  loadHead.append(
     h('h2', 'Нагрузка диспетчеров'),
     h('span', data.unassigned + ' без назначения', 'muted'),
   );
-  load.append(sh);
+  load.append(loadHead, loadList);
   const max = Math.max(1, ...data.workload.map((x) => x.total));
   for (const item of data.workload) {
-    const row = h('div', '', 'workload-row'),
+    const row = h('li'),
+      profile = h('div', '', 'load-profile'),
       p = h('progress');
     p.max = max;
     p.value = item.total;
     p.setAttribute('aria-label', item.name + ': ' + item.total + ' заказов');
-    row.append(
-      h('strong', item.name),
-      h('span', item.total + ' заказов · ' + item.overdue + ' просрочено'),
-      p,
-    );
-    load.append(row);
+    profile.append(h('strong', item.name), h('span', 'Заказов: ' + item.total));
+    row.append(profile, p, h('p', 'Просрочено: ' + item.overdue, 'muted'));
+    loadList.append(row);
   }
-  const statuses = h('section', '', 'panel');
-  statuses.append(h('div', 'По состояниям', 'panel-head'));
+  const statuses = h('section', '', 'panel'),
+    statusesHead = h('div', '', 'panel-head'),
+    statusesList = h('ul', '', 'manager-statuses');
+  statusesHead.append(h('h2', 'По состояниям'));
   for (const s of data.statuses) {
-    const row = h('div', '', 'status-count');
+    const row = h('li');
     row.append(badge(s.status), h('strong', String(s.count)));
-    statuses.append(row);
+    statusesList.append(row);
   }
-  grid.append(load, statuses);
+  statuses.append(statusesHead, statusesList);
+  context.append(load, statuses);
+  grid.append(risk, context);
   main.append(grid);
-  const risk = h('section', '', 'panel'),
-    rh = h('div', '', 'panel-head');
-  rh.append(h('h2', 'Требуют внимания'), link('Все просрочки →', '/deadlines', 'button'));
-  risk.append(
-    rh,
-    risks.items.length
-      ? ordersTable(risks.items)
-      : empty('Просроченных заказов нет', 'Проверьте ближайшие сроки в календаре.'),
-  );
-  main.append(risk);
 }
 async function audit(seq) {
   const params = new URLSearchParams(location.search),
@@ -1301,7 +1442,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (
     /^\/orders\/\d+$/.test(a.pathname) &&
-    ['/orders', '/archive', '/deadlines', '/stage-deadlines'].includes(location.pathname)
+    ['/orders', '/archive', '/deadlines', '/stage-deadlines', '/overview'].includes(location.pathname)
   )
     write('return-list', location.pathname + location.search);
   go(a.pathname + a.search + a.hash);

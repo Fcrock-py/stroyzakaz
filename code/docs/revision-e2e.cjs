@@ -47,6 +47,7 @@ async function check() {
     await page.getByRole('heading', { name: 'Сроки этапов', exact: true }).waitFor();
     const first = page.locator('.stage-due-list li a').first();
     await first.waitFor();
+    assert.ok(await page.locator('.agenda-day h2 time[datetime]').count() > 0);
     const href = await first.getAttribute('href');
     await first.click();
     await ready();
@@ -60,6 +61,8 @@ async function check() {
       await page.locator(detailUrl.hash).evaluate((stage) => getComputedStyle(stage).backgroundColor),
       'rgb(228, 238, 251)',
     );
+    const historyPanel = page.locator('details.history-panel');
+    assert.equal(await historyPanel.evaluate((details) => details.open), true);
     await page.getByRole('link', { name: '← Вернуться к списку', exact: true }).click();
     await page.waitForURL('**/stage-deadlines*');
     const week = page.getByRole('button', { name: 'Ближайшие 7 дней', exact: true });
@@ -77,8 +80,14 @@ async function check() {
       const bounds = await week.boundingBox();
       assert.ok(bounds && bounds.height >= 44);
     }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base + detailUrl.pathname);
+    await historyPanel.waitFor();
+    assert.equal(await historyPanel.evaluate((details) => details.open), false);
+    await historyPanel.locator('summary').press('Enter');
+    assert.equal(await historyPanel.evaluate((details) => details.open), true);
     assert.deepEqual(errors, []);
-    console.log('Мои заказы, сроки этапов, URL и четыре ширины экрана проверены.');
+    console.log('Мои заказы, группы сроков, история и четыре ширины экрана проверены.');
   } finally {
     await browser?.close();
     if (server.listening) await new Promise((resolve) => server.close(resolve));

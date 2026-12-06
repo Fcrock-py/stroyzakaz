@@ -21,10 +21,17 @@ const assert = require('node:assert/strict'),
     page.on('pageerror', (e) => errors.push(e.message));
     const ready = async () => {
       await page.getByRole('heading', { name: 'Реестр заказов', exact: true }).waitFor();
-      await page.locator('.orders-table tbody tr').first().waitFor();
+      await page.locator('.orders-table tbody tr:visible, .order-cards .order-card:visible').first().waitFor();
     };
     const settled = () =>
       page.waitForFunction(() => !document.querySelector('#main').hasAttribute('aria-busy'));
+    const filterTrigger = page.getByRole('button', { name: 'Фильтры', exact: true });
+    const registryDialog = page.locator('.registry-dialog');
+    const openFilters = async () => {
+      await filterTrigger.click();
+      await registryDialog.waitFor();
+      return registryDialog;
+    };
     const nav = async (text) => {
       await page
         .getByRole('navigation', { name: 'Разделы', exact: true })
@@ -84,23 +91,27 @@ const assert = require('node:assert/strict'),
     await ready();
     assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, returnPath);
     await page.getByLabel('Поиск', { exact: true }).fill('Несуществующий объект');
-    await page.getByRole('button', { name: 'Применить', exact: true }).click();
+    await page.getByRole('button', { name: 'Найти', exact: true }).click();
     await page.getByRole('heading', { name: 'Ничего не найдено', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Сбросить фильтры', exact: true }).click();
     await ready();
-    await page.getByLabel('Статус', { exact: true }).selectOption('new');
-    await page.getByLabel('Ответственный', { exact: true }).selectOption('1');
-    await page.getByLabel('Порядок', { exact: true }).selectOption('priority');
-    await page.getByLabel('На странице', { exact: true }).selectOption('20');
-    await page.getByRole('button', { name: 'Применить', exact: true }).click();
+    const filters = await openFilters();
+    await filters.getByLabel('Статус', { exact: true }).selectOption('new');
+    await filters.getByLabel('Ответственный', { exact: true }).selectOption('1');
+    await filters.getByLabel('Порядок', { exact: true }).selectOption('priority');
+    await filters.getByLabel('На странице', { exact: true }).selectOption('20');
+    await filters.getByRole('button', { name: 'Применить', exact: true }).click();
+    await filters.waitFor({ state: 'hidden' });
     await settled();
+    assert.equal(await filterTrigger.evaluate((button) => button === document.activeElement), true);
     assert.equal(new URL(page.url()).searchParams.get('assignee'), '1');
     assert.ok(
       (await page.locator('.orders-table td:nth-child(3)').allTextContents()).every(
         (x) => x === 'Новый',
       ),
     );
-    await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await openFilters();
+    await filters.getByRole('button', { name: 'Сбросить', exact: true }).click();
     await ready();
     checks.push(
       'Login validation/password, dispatcher role navigation; pagination, Unicode search/Enter, URL/reload, return context, empty/reset and combined filters.',
@@ -248,7 +259,7 @@ const assert = require('node:assert/strict'),
     await confirm();
     await nav('Архив');
     await page.getByLabel('Поиск', { exact: true }).fill('Объект E2E после изменения');
-    await page.getByRole('button', { name: 'Применить', exact: true }).click();
+    await page.getByRole('button', { name: 'Найти', exact: true }).click();
     await settled();
     await page.locator('.orders-table .order-title').first().click();
     await page.getByRole('button', { name: 'Восстановить', exact: true }).click();
@@ -270,7 +281,7 @@ const assert = require('node:assert/strict'),
     await page.route('**/api/orders?**', (r) =>
       r.fulfill({ status: 503, contentType: 'text/plain', body: 'Unavailable' }),
     );
-    await page.getByRole('button', { name: 'Применить', exact: true }).click();
+    await page.getByRole('button', { name: 'Найти', exact: true }).click();
     await page.getByRole('heading', { name: 'Не удалось загрузить данные', exact: true }).waitFor();
     await page.unroute('**/api/orders?**');
     await page.getByRole('button', { name: 'Повторить', exact: true }).click();
@@ -293,11 +304,14 @@ const assert = require('node:assert/strict'),
           width,
           JSON.stringify({ width, path }),
         );
-        if (['/orders', '/archive', '/audit'].includes(path)) {
-          const boxes = await page
-            .locator('.filter-actions button')
+        if (path === '/orders' || path === '/archive') {
+          await openFilters();
+          const boxes = await filters
+            .locator('button:visible')
             .evaluateAll((es) => es.map((e) => e.getBoundingClientRect().height));
-          assert.ok(boxes.every((h) => h >= 44));
+          assert.ok(boxes.length >= 3 && boxes.every((h) => h >= 44));
+          await page.keyboard.press('Escape');
+          await filters.waitFor({ state: 'hidden' });
           measurements.push({ width, path, buttonHeights: boxes });
         }
       }
